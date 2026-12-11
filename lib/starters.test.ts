@@ -66,5 +66,7 @@ describe("starters", () => {
       "lost-item",
       "square-in-a-week",
     ]);
+    expect(alone[0].question).toBe("Will everyone actually make it to Thailand?");
+    expect(starters(base)[0].question).toBe("Will all 3 of us actually make it to Thailand?");
   });
 });

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  atmosphereOf,
   DEFAULT_MAX_STAKE_PIES,
   daysBetween,
   defaultCurrency,
+  flagOf,
   isDomestic,
   isoDay,
   placeOf,
@@ -102,9 +104,14 @@ describe("tripToday", () => {
 });
 
 describe("helpers", () => {
-  it("names the place and formats a day in a zone", () => {
+  it("names the place, flag, atmosphere, and formats a day in a zone", () => {
     expect(placeOf({ destination: "TH" })).toBe("Thailand");
     expect(placeOf({ destination: "ZZ" })).toBe("ZZ");
+    expect(flagOf({ destination: "AE" })).toBe("🇦🇪");
+    expect(flagOf({ destination: "ZZ" })).toBe("✈️");
+    expect(atmosphereOf({ destination: "AE" })).toBe("desert");
+    expect(atmosphereOf({ destination: "TH" })).toBe("tropical");
+    expect(atmosphereOf({ destination: "ZZ" })).toBe("twilight");
     expect(isoDay(new Date("2026-11-06T20:30:00Z"), "Asia/Kolkata")).toBe("2026-11-07");
     expect(isoDay(new Date("2026-11-06T20:30:00Z"), "UTC")).toBe("2026-11-06");
     expect(isoDay(new Date("2026-11-06T20:30:00Z"), "Not/AZone")).toBe("2026-11-06");

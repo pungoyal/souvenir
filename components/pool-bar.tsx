@@ -36,7 +36,7 @@ export function PoolBar({
   return (
     <div>
       <div
-        className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-well"
+        className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-well"
         role="img"
         aria-label={`${fmtPies(yesPoolC)} stamps on yes, ${fmtPies(noPoolC)} on no`}
       >

@@ -2,132 +2,136 @@
 
 /* Plain @theme (not inline) so utilities reference variables the dark blocks can swap. */
 @theme {
-  --color-paper: #f6f2e9;
-  --color-surface: #fffdf8;
-  --color-well: #eae4d7;
-  --color-ledger: #efece4;
-  --color-ink: #1b1815;
-  --color-soft: #665e53;
-  --color-line: #e0d8c8;
+  --color-paper: #eff2f7;
+  --color-surface: #ffffff;
+  --color-well: #e4e9f2;
+  --color-ink: #0d1321;
+  --color-soft: #5a657b;
+  --color-line: #d6dde9;
 
-  /* Stays dark in both themes (Talk, Recap trophy, Verdict Card). */
-  --color-night: #0e1015;
-  --color-night-card: #0e1015;
-  --color-night-surface: #171a22;
-  --color-night-ink: #f5f2eb;
-  --color-night-soft: #9b9ca8;
-  --color-night-line: #2b3140;
-  --color-night-sun: #ffb627;
-  --color-on-night-sun: #0e1015;
-  --color-night-up: #34d399;
-  --color-night-yes: #4d8bff;
-  --color-night-yes-soft: #a2c4ff;
-  --color-night-no: #ff5c35;
-  --color-night-no-soft: #ffa68f;
+  /* Stays dark in both themes (Boarding Pass, Talk, Recap trophy, Verdict Card). */
+  --color-night: #07090e;
+  --color-night-card: #10141e;
+  --color-night-surface: #151b28;
+  --color-night-ink: #f3f5f9;
+  --color-night-soft: #a7b1c4;
+  --color-night-line: #232b3d;
+  --color-night-sun: #fbbf24;
+  --color-on-night-sun: #0a0c10;
+  --color-night-up: #10b981;
+  --color-night-yes: #3b82f6;
+  --color-night-yes-soft: #93c5fd;
+  --color-night-no: #f97316;
+  --color-night-no-soft: #fdba74;
 
-  --color-sun: #e59b1a;
-  --color-on-sun: #1b1815;
-  --color-sun-tint: #fdf3dc;
-  --color-sun-deep: #8f5a00;
+  --color-sun: #f59e0b;
+  --color-on-sun: #0d1321;
+  --color-sun-tint: #fef3d6;
+  --color-sun-deep: #b45309;
 
-  --color-link: #16399e;
-  --color-up: #166534;
-  --color-up-tint: #e7f4ec;
+  --color-link: #1d4ed8;
+  --color-up: #047857;
+  --color-up-tint: #e6f7f0;
 
-  /* Colorblind-safe duality: YES = indigo, NO = terracotta. */
-  --color-yes: #1d4ed8;
+  /* Colorblind-safe duality: YES = cobalt, NO = ember orange. */
+  --color-yes: #2563eb;
   --color-on-yes: #ffffff;
-  --color-yes-deep: #16399e;
-  --color-yes-tint: #e9effc;
-  --color-yes-press: #16399e;
+  --color-yes-deep: #1d4ed8;
+  --color-yes-tint: #e8f0fe;
+  --color-yes-press: #1d4ed8;
 
-  --color-no: #c8431b;
+  --color-no: #c2410c;
   --color-on-no: #ffffff;
-  --color-no-deep: #992f10;
-  --color-no-tint: #fcece6;
-  --color-no-press: #992f10;
+  --color-no-deep: #9a3412;
+  --color-no-tint: #fff0e6;
+  --color-no-press: #9a3412;
 
-  --color-tab-active: #1b1815;
-  --color-pill: #1b1815;
-  --color-on-pill: #f5f2eb;
-  --color-pill-dot: #e59b1a;
+  --color-pill: #0d1321;
+  --color-on-pill: #ffffff;
+  --color-pill-dot: #f59e0b;
 
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.5rem;
 }
 
 /* Inline: next/font variables live on <html> (:root) so these resolve everywhere. */
 @theme inline {
-  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-display: var(--font-grotesk), system-ui, sans-serif;
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
+:root {
+  --card-specular: rgba(255, 255, 255, 0.85);
+  --card-shadow: 0 1px 2px rgba(13, 19, 33, 0.05), 0 8px 24px -16px rgba(13, 19, 33, 0.14);
+  --ticket-shadow: 0 18px 40px -22px rgba(7, 9, 14, 0.55), 0 2px 6px rgba(7, 9, 14, 0.14);
+}
+
 :root[data-theme="dark"] {
-  --color-paper: #0e1015;
-  --color-surface: #171a22;
-  --color-well: #202430;
-  --color-ledger: #141920;
-  --color-ink: #f5f2eb;
-  --color-soft: #9b9ca8;
-  --color-line: #2b3140;
-  --color-night-card: #171a22;
-  --color-sun: #ffb627;
-  --color-on-sun: #0e1015;
-  --color-sun-tint: #261f12;
-  --color-sun-deep: #ffd275;
-  --color-link: #a2c4ff;
-  --color-up: #34d399;
-  --color-up-tint: #10261e;
-  --color-yes: #4d8bff;
-  --color-on-yes: #0e1015;
-  --color-yes-deep: #a2c4ff;
-  --color-yes-tint: #162442;
-  --color-yes-press: #3b78eb;
-  --color-no: #ff5c35;
-  --color-on-no: #0e1015;
-  --color-no-deep: #ffa68f;
-  --color-no-tint: #381a14;
-  --color-no-press: #e54924;
-  --color-tab-active: #ffb627;
-  --color-pill: #ffb627;
-  --color-on-pill: #0e1015;
-  --color-pill-dot: #0e1015;
+  --color-paper: #07090e;
+  --color-surface: #10141e;
+  --color-well: #181f2e;
+  --color-ink: #f3f5f9;
+  --color-soft: #8d96aa;
+  --color-line: #22293a;
+  --color-sun: #fbbf24;
+  --color-on-sun: #07090e;
+  --color-sun-tint: #2a1f0e;
+  --color-sun-deep: #fcd34d;
+  --color-link: #93c5fd;
+  --color-up: #10b981;
+  --color-up-tint: #09251c;
+  --color-yes: #2563eb;
+  --color-on-yes: #ffffff;
+  --color-yes-deep: #93c5fd;
+  --color-yes-tint: #132240;
+  --color-yes-press: #1d4ed8;
+  --color-no: #f97316;
+  --color-on-no: #07090e;
+  --color-no-deep: #fdba74;
+  --color-no-tint: #33190c;
+  --color-no-press: #ea580c;
+  --color-pill: #f97316;
+  --color-on-pill: #07090e;
+  --color-pill-dot: #07090e;
+  --card-specular: rgba(255, 255, 255, 0.06);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 32px -20px rgba(0, 0, 0, 0.65);
+  --ticket-shadow: 0 22px 48px -20px rgba(0, 0, 0, 0.8), 0 2px 8px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-paper: #0e1015;
-    --color-surface: #171a22;
-    --color-well: #202430;
-    --color-ledger: #141920;
-    --color-ink: #f5f2eb;
-    --color-soft: #9b9ca8;
-    --color-line: #2b3140;
-    --color-night-card: #171a22;
-    --color-sun: #ffb627;
-    --color-on-sun: #0e1015;
-    --color-sun-tint: #261f12;
-    --color-sun-deep: #ffd275;
-    --color-link: #a2c4ff;
-    --color-up: #34d399;
-    --color-up-tint: #10261e;
-    --color-yes: #4d8bff;
-    --color-on-yes: #0e1015;
-    --color-yes-deep: #a2c4ff;
-    --color-yes-tint: #162442;
-    --color-yes-press: #3b78eb;
-    --color-no: #ff5c35;
-    --color-on-no: #0e1015;
-    --color-no-deep: #ffa68f;
-    --color-no-tint: #381a14;
-    --color-no-press: #e54924;
-    --color-tab-active: #ffb627;
-    --color-pill: #ffb627;
-    --color-on-pill: #0e1015;
-    --color-pill-dot: #0e1015;
+    --color-paper: #07090e;
+    --color-surface: #10141e;
+    --color-well: #181f2e;
+    --color-ink: #f3f5f9;
+    --color-soft: #8d96aa;
+    --color-line: #22293a;
+    --color-sun: #fbbf24;
+    --color-on-sun: #07090e;
+    --color-sun-tint: #2a1f0e;
+    --color-sun-deep: #fcd34d;
+    --color-link: #93c5fd;
+    --color-up: #10b981;
+    --color-up-tint: #09251c;
+    --color-yes: #2563eb;
+    --color-on-yes: #ffffff;
+    --color-yes-deep: #93c5fd;
+    --color-yes-tint: #132240;
+    --color-yes-press: #1d4ed8;
+    --color-no: #f97316;
+    --color-on-no: #07090e;
+    --color-no-deep: #fdba74;
+    --color-no-tint: #33190c;
+    --color-no-press: #ea580c;
+    --color-pill: #f97316;
+    --color-on-pill: #07090e;
+    --color-pill-dot: #07090e;
+    --card-specular: rgba(255, 255, 255, 0.06);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 32px -20px rgba(0, 0, 0, 0.65);
+    --ticket-shadow: 0 22px 48px -20px rgba(0, 0, 0, 0.8), 0 2px 8px rgba(0, 0, 0, 0.45);
     color-scheme: dark;
   }
 }
@@ -142,8 +146,7 @@ body {
 @layer components {
   .display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    font-optical-sizing: auto;
+    letter-spacing: -0.03em;
   }
 
   .mono {
@@ -156,6 +159,98 @@ body {
     border-radius: var(--radius-lg);
     background-color: var(--color-surface);
     color: var(--color-ink);
+    box-shadow: inset 0 1px 0 var(--card-specular), var(--card-shadow);
+  }
+
+  /* Physical Apple-Wallet / Flighty boarding pass: always luminous obsidian with specular edge. */
+  .ticket {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-night-card);
+    color: var(--color-night-ink);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--ticket-shadow);
+  }
+
+  .ticket-divider {
+    position: relative;
+    border-top: 1px dashed rgba(255, 255, 255, 0.18);
+  }
+  .ticket-divider::before,
+  .ticket-divider::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background-color: var(--color-paper);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .ticket-divider::before {
+    left: -12px;
+  }
+  .ticket-divider::after {
+    right: -12px;
+  }
+
+  /* Destination-keyed atmospheric lighting for boarding passes (mapped in lib/talk.ts). */
+  .atmo-desert {
+    background-image:
+      radial-gradient(circle at 86% 14%, rgba(249, 115, 22, 0.28), transparent 52%),
+      radial-gradient(circle at 18% 90%, rgba(245, 158, 11, 0.16), transparent 50%),
+      linear-gradient(145deg, #1b1210 0%, #110f17 58%, #0c0e16 100%);
+  }
+  .atmo-tropical {
+    background-image:
+      radial-gradient(circle at 16% 12%, rgba(16, 185, 129, 0.26), transparent 54%),
+      radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.18), transparent 52%),
+      linear-gradient(145deg, #0b1c19 0%, #0e151d 58%, #121118 100%);
+  }
+  .atmo-twilight {
+    background-image:
+      radial-gradient(circle at 84% 16%, rgba(59, 130, 246, 0.28), transparent 52%),
+      radial-gradient(circle at 16% 86%, rgba(139, 92, 246, 0.2), transparent 52%),
+      linear-gradient(145deg, #0d152a 0%, #0e1220 58%, #0a0d16 100%);
+  }
+  .atmo-alpine {
+    background-image:
+      radial-gradient(circle at 82% 14%, rgba(56, 189, 248, 0.24), transparent 52%),
+      radial-gradient(circle at 18% 88%, rgba(148, 163, 184, 0.16), transparent 50%),
+      linear-gradient(145deg, #0d1a26 0%, #0f1520 58%, #0a0e16 100%);
+  }
+  .atmo-coastal {
+    background-image:
+      radial-gradient(circle at 16% 14%, rgba(14, 165, 233, 0.26), transparent 54%),
+      radial-gradient(circle at 86% 86%, rgba(251, 191, 36, 0.16), transparent 50%),
+      linear-gradient(145deg, #0a1b2b 0%, #0e1524 58%, #0b101b 100%);
+  }
+
+  /* Subtle corner-glow telemetry surfaces for Bento pulse cards (Light & Dark safe). */
+  .pulse-yes {
+    background-image: radial-gradient(
+      circle at 100% 0%,
+      color-mix(in oklab, var(--color-yes) 15%, transparent),
+      transparent 65%
+    );
+    border-color: color-mix(in oklab, var(--color-yes) 34%, var(--color-line));
+  }
+  .pulse-up {
+    background-image: radial-gradient(
+      circle at 100% 0%,
+      color-mix(in oklab, var(--color-up) 16%, transparent),
+      transparent 65%
+    );
+    border-color: color-mix(in oklab, var(--color-up) 36%, var(--color-line));
+  }
+  .pulse-sun {
+    background-image: radial-gradient(
+      circle at 100% 0%,
+      color-mix(in oklab, var(--color-no) 14%, transparent),
+      transparent 65%
+    );
+    border-color: color-mix(in oklab, var(--color-no) 32%, var(--color-line));
   }
 
   .list > * + * {
@@ -171,7 +266,11 @@ body {
     border-radius: var(--radius-md);
     font-weight: 600;
     text-align: center;
-    transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+    transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease,
+      opacity 120ms ease;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.985);
   }
   .btn:disabled {
     opacity: 0.4;
@@ -248,7 +347,7 @@ body {
   .inked {
     display: inline-block;
     border: 2px solid currentColor;
-    border-radius: 0.25rem;
+    border-radius: 0.375rem;
     padding: 0.125rem 0.5rem;
     box-shadow: inset 0 0 0 1px var(--color-surface), inset 0 0 0 2px currentColor;
     font-family: var(--font-mono);
@@ -284,8 +383,10 @@ body {
   }
 }
 
-body:has([data-trip-nav]) footer {
-  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+@media (width < 64rem) {
+  body:has([data-trip-nav]) footer {
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  }
 }
 
 /* Paints the viewport obsidian in-flow so root security/terms banners stay visible above /talk. */

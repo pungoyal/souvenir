@@ -81,15 +81,19 @@ describe("the pair", () => {
     expect(() => pairFor({ homeLanguage: "en", destination: "XX" })).toThrow(PairError);
   });
 
-  it("lists every destination with a flag, a place, a language, and a clock", () => {
+  it("lists every destination with a flag, a place, a language, an atmosphere, and a clock", () => {
+    const atmospheres = new Set(["desert", "tropical", "twilight", "alpine", "coastal"]);
     for (const there of DESTINATION_LIST) {
       expect(there.flag).toMatch(/\p{Regional_Indicator}{2}/u);
       expect(there.place.length).toBeGreaterThan(2);
       expect(there.them.tag).toMatch(/^[a-z]{2,3}-[A-Z]{2}$/);
+      expect(atmospheres.has(there.atmosphere)).toBe(true);
       expect(DESTINATIONS[there.code]).toBe(there);
       // Intl refuses a zone the runtime doesn't know, so a typo fails here.
       expect(() => new Intl.DateTimeFormat("en-CA", { timeZone: there.tz })).not.toThrow();
     }
+    expect("atmosphere" in THAI).toBe(false);
+    expect("atmosphere" in (pairFor({ homeLanguage: "en", destination: "TH" }) ?? {})).toBe(false);
   });
 
   it("tags every language for the microphone and the voice", () => {

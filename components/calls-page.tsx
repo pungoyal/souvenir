@@ -30,15 +30,15 @@ export function CallsPage({ tab, starterTrip }: { tab: Tab; starterTrip: Starter
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h1 className="display text-[30px] font-semibold leading-none">Calls</h1>
-        <span className="mono rounded-md border border-line bg-well px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-soft">
+        <h1 className="display text-[32px] font-bold leading-none">Calls</h1>
+        <span className="mono rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-soft">
           Cap {maxStakePies} stamps
         </span>
       </div>
 
       <nav
         aria-label="Predictions"
-        className="grid grid-cols-3 gap-1 rounded-[10px] border border-line bg-well p-1"
+        className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-well p-1"
       >
         {tabs.map((x) => (
           <Link
@@ -59,11 +59,13 @@ export function CallsPage({ tab, starterTrip }: { tab: Tab; starterTrip: Starter
 
       <AskBox tripId={tripId} placeholder={t.questionPlaceholder} />
 
-      <div className="flex flex-col gap-3">
-        {shown.map((v) => (
-          <MarketCard key={v.market.id} view={v} myProfitC={profitByMarket.get(v.market.id)} />
-        ))}
-      </div>
+      {shown.length > 0 && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {shown.map((v) => (
+            <MarketCard key={v.market.id} view={v} myProfitC={profitByMarket.get(v.market.id)} />
+          ))}
+        </div>
+      )}
 
       {tab === "open" && open.length === 0 && (
         <EmptyState title={t.openEmptyTitle} sub={t.openEmptySub} />

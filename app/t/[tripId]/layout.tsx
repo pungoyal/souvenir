@@ -7,9 +7,10 @@ import {
 import { TripHeader } from "@/components/trip-header";
 import { TripStoreProvider } from "@/components/trip-store";
 import { membersOf } from "@/lib/data";
+import { fmtDayRange } from "@/lib/format";
 import { requireTrip } from "@/lib/session";
 import { pairFor } from "@/lib/talk";
-import { placeOf, tripClock, tripCurrencies, tripToday } from "@/lib/trips";
+import { flagOf, placeOf, tripClock, tripCurrencies, tripToday } from "@/lib/trips";
 import type { RosterMember } from "@/lib/views";
 
 // What the phone gets to know about a person: a face and a seat, no email.
@@ -71,11 +72,15 @@ export default async function TripLayout({
     >
       <TripHeader
         tripId={tripId}
+        flag={flagOf(trip)}
+        destination={trip.destination}
         place={placeOf(trip)}
         when={when}
+        dateRange={fmtDayRange(trip.startsOn, trip.endsOn)}
         talkLabel={pair ? pair.them.language : null}
-      />
-      <div className="mx-auto mt-5 max-w-2xl">{children}</div>
+      >
+        {children}
+      </TripHeader>
     </TripStoreProvider>
   );
 }

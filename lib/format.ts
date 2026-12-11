@@ -34,3 +34,17 @@ export function timeUntil(date: Date | string): string {
   const hours = Math.round(minutes / 60);
   return hours === 1 ? "in an hour" : `in ${hours} hours`;
 }
+
+/** Compact calendar span from YYYY-MM-DD strings: "Dec 28 – Jan 2" or "Nov 6 – 10". */
+export function fmtDayRange(startsOn: string | null, endsOn: string | null): string | null {
+  if (!startsOn && !endsOn) return null;
+  const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
+  if (startsOn && !endsOn) return `From ${fmt(startsOn, { month: "short", day: "numeric" })}`;
+  if (!startsOn && endsOn) return `Until ${fmt(endsOn, { month: "short", day: "numeric" })}`;
+  if (startsOn === endsOn) return fmt(startsOn!, { month: "short", day: "numeric" });
+  const sameMonth = startsOn!.slice(0, 7) === endsOn!.slice(0, 7);
+  const start = fmt(startsOn!, { month: "short", day: "numeric" });
+  const end = fmt(endsOn!, sameMonth ? { day: "numeric" } : { month: "short", day: "numeric" });
+  return `${start} – ${end}`;
+}

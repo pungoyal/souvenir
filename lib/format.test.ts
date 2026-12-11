@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fmtDate, timeAgo, timeUntil } from "./format.ts";
+import { fmtDate, fmtDayRange, timeAgo, timeUntil } from "./format.ts";
 
 // Clock held at noon UTC mid-month so `fmtDate` lands on the same day in every timezone.
 const NOW = new Date("2026-08-27T12:00:00.000Z");
@@ -88,5 +88,16 @@ describe("fmtDate", () => {
   it("reads a string the same way as the Date it parses to", () => {
     const iso = "2026-01-05T12:00:00.000Z";
     expect(fmtDate(iso)).toBe(fmtDate(new Date(iso)));
+  });
+});
+
+describe("fmtDayRange", () => {
+  it("formats same-month, cross-month, single-day, and open-ended spans", () => {
+    expect(fmtDayRange(null, null)).toBeNull();
+    expect(fmtDayRange("2026-11-06", "2026-11-10")).toBe("Nov 6 – 10");
+    expect(fmtDayRange("2026-12-28", "2027-01-02")).toBe("Dec 28 – Jan 2");
+    expect(fmtDayRange("2026-11-06", "2026-11-06")).toBe("Nov 6");
+    expect(fmtDayRange("2026-11-06", null)).toBe("From Nov 6");
+    expect(fmtDayRange(null, "2026-11-10")).toBe("Until Nov 10");
   });
 });

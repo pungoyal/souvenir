@@ -55,7 +55,10 @@ export function starters(ctx: StarterContext): StarterDraft[] {
   if (phase === "before" || phase === "undated") {
     out.push({
       key: "everyone-shows",
-      question: `Will all ${headcount} of us actually make it to ${ctx.place}?`,
+      question:
+        headcount >= 2
+          ? `Will all ${headcount} of us actually make it to ${ctx.place}?`
+          : `Will everyone actually make it to ${ctx.place}?`,
       criteria: `YES if every member of this trip is physically in ${ctx.place} at any point during it. One drop-out is NO, whatever the excuse.`,
     });
     if (ctx.startsOn) {

@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "The app for the trip that actually happens.",
     start_url: "/trips",
     display: "standalone",
-    background_color: "#f6f2e9",
-    theme_color: "#f6f2e9",
+    background_color: "#07090e",
+    theme_color: "#07090e",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

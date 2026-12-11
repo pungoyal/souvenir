@@ -5,7 +5,19 @@ import { usePathname } from "next/navigation";
 import { routes } from "@/lib/routes";
 import { CallsIcon, GroupIcon, MoneyIcon, TodayIcon } from "./ui";
 
-export function TripNav({ tripId, waiting }: { tripId: string; waiting: number }) {
+export function TripNav({
+  tripId,
+  waiting,
+  openCalls = 0,
+  rosterCount = 0,
+  variant = "dock",
+}: {
+  tripId: string;
+  waiting: number;
+  openCalls?: number;
+  rosterCount?: number;
+  variant?: "dock" | "rail";
+}) {
   const pathname = usePathname();
   const home = routes.trip(tripId);
   const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -19,57 +31,106 @@ export function TripNav({ tripId, waiting }: { tripId: string; waiting: number }
     under(routes.settings(tripId));
   const today = !calls && !money && !group;
 
+  const items = [
+    {
+      href: home,
+      label: "Today",
+      active: today,
+      badge: waiting,
+      accent: true,
+      icon: <TodayIcon />,
+    },
+    {
+      href: routes.calls(tripId),
+      label: "Calls",
+      active: calls,
+      badge: openCalls,
+      accent: false,
+      icon: <CallsIcon />,
+    },
+    {
+      href: routes.bills(tripId),
+      label: "Money",
+      active: money,
+      badge: 0,
+      accent: false,
+      icon: <MoneyIcon />,
+    },
+    {
+      href: routes.members(tripId),
+      label: "Group",
+      active: group,
+      badge: rosterCount,
+      accent: false,
+      icon: <GroupIcon />,
+    },
+  ];
+
+  if (variant === "rail") {
+    return (
+      <nav aria-label="Trip" className="space-y-1">
+        {items.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            aria-current={item.active ? "page" : undefined}
+            className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+              item.active
+                ? "border border-yes/35 bg-yes-tint text-yes-deep"
+                : "border border-transparent text-soft hover:bg-surface hover:text-ink"
+            }`}
+          >
+            <span className="shrink-0">{item.icon}</span>
+            <span className="flex-1">{item.label}</span>
+            {item.badge > 0 && (
+              <span
+                className={`mono rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                  item.accent
+                    ? "bg-no text-on-no"
+                    : item.active
+                      ? "bg-yes/15 text-yes-deep"
+                      : "bg-well text-soft"
+                }`}
+              >
+                {item.badge}
+                {item.accent && <span className="sr-only"> waiting on you</span>}
+              </span>
+            )}
+          </Link>
+        ))}
+      </nav>
+    );
+  }
+
   return (
     <nav
       data-trip-nav
       aria-label="Trip"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 lg:hidden"
     >
-      <div className="mx-auto grid max-w-2xl grid-cols-4 px-2 text-[11px] font-semibold">
-        <Tab href={home} label="Today" active={today} badge={waiting} icon={<TodayIcon />} />
-        <Tab href={routes.calls(tripId)} label="Calls" active={calls} icon={<CallsIcon />} />
-        <Tab href={routes.bills(tripId)} label="Money" active={money} icon={<MoneyIcon />} />
-        <Tab href={routes.members(tripId)} label="Group" active={group} icon={<GroupIcon />} />
+      <div className="mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border border-line/80 bg-surface/90 p-1.5 shadow-xl backdrop-blur-xl">
+        {items.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            aria-current={item.active ? "page" : undefined}
+            className={`relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors ${
+              item.active ? "bg-yes text-on-yes shadow-sm" : "text-soft hover:text-ink"
+            }`}
+          >
+            <span className="relative">
+              {item.icon}
+              {item.accent && item.badge > 0 && (
+                <span className="mono absolute -right-2.5 -top-1.5 min-w-[17px] rounded-full bg-no px-1 text-center text-[10px] font-bold leading-[17px] text-on-no">
+                  {item.badge}
+                  <span className="sr-only"> waiting on you</span>
+                </span>
+              )}
+            </span>
+            <span>{item.label}</span>
+          </Link>
+        ))}
       </div>
     </nav>
-  );
-}
-
-function Tab({
-  href,
-  label,
-  active,
-  badge = 0,
-  icon,
-}: {
-  href: string;
-  label: string;
-  active: boolean;
-  badge?: number;
-  icon: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 pt-1.5 pb-1 transition-colors ${
-        active ? "text-ink" : "text-soft hover:text-ink"
-      }`}
-    >
-      <span
-        aria-hidden
-        className={`absolute inset-x-3 top-0 h-[2px] ${active ? "bg-tab-active" : "bg-transparent"}`}
-      />
-      <span className="relative">
-        {icon}
-        {badge > 0 && (
-          <span className="mono absolute -right-2.5 -top-1.5 min-w-[17px] rounded-full bg-no px-1 text-center text-[10px] font-bold leading-[17px] text-on-no">
-            {badge}
-            <span className="sr-only"> waiting on you</span>
-          </span>
-        )}
-      </span>
-      <span>{label}</span>
-    </Link>
   );
 }

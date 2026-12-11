@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Trip } from "@/lib/db/schema";
-import { fmtDate } from "@/lib/format";
+import { fmtDayRange } from "@/lib/format";
 import { openName, tripCryptoKey } from "@/lib/keys";
 import { routes } from "@/lib/routes";
-import { DESTINATIONS } from "@/lib/talk";
-import { tripPhase, tripToday } from "@/lib/trips";
+import { atmosphereOf, flagOf, placeOf, tripClock, tripToday } from "@/lib/trips";
 import { useKeyring } from "./keyring";
 import { Postmark } from "./postmark";
 import { LockIcon } from "./ui";
@@ -45,55 +44,67 @@ export function TripsList({ trips, sealedName }: { trips: TripRow[]; sealedName:
 
   return (
     <div className="mt-5 flex flex-col gap-5">
-      <ul className="grid gap-3">
+      <ul className="grid gap-4 md:grid-cols-2">
         {trips.map(({ trip, role, memberCount }) => {
-          const there = DESTINATIONS[trip.destination];
-          const phase = tripPhase(trip, tripToday(trip));
-          const isActive = phase === "during";
-          const stampTone =
-            phase === "during"
-              ? "text-sun-deep"
-              : phase === "before"
-                ? "text-yes-deep"
-                : "text-soft";
+          const place = placeOf(trip);
+          const flag = flagOf(trip);
+          const today = tripToday(trip);
+          const clock = tripClock(trip, today);
+          const range = fmtDayRange(trip.startsOn, trip.endsOn);
+          const statusText =
+            clock.phase === "before" && clock.toGo !== null
+              ? clock.toGo === 1
+                ? "Tomorrow"
+                : `In ${clock.toGo} days`
+              : clock.phase === "during" && clock.day !== null
+                ? clock.length
+                  ? `Day ${clock.day} of ${clock.length}`
+                  : `Day ${clock.day}`
+                : clock.phase === "after"
+                  ? "Recap ready"
+                  : "Open dates";
           return (
             <li key={trip.id}>
               <Link
                 href={routes.trip(trip.id)}
-                className={`card flex items-center gap-4 p-4 transition-colors hover:border-ink/50 ${
-                  isActive ? "border-sun/60 border-t-2 border-t-sun" : ""
-                }`}
+                className={`ticket atmo-${atmosphereOf(trip)} block transition-transform hover:-translate-y-0.5`}
               >
-                <Postmark
-                  place={there?.place ?? trip.destination}
-                  year={(trip.startsOn ?? tripToday(trip)).slice(0, 4)}
-                  top={phase === "after" ? "Home" : phase === "during" ? "Now" : "Soon"}
-                  size={66}
-                  className={stampTone}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="display block truncate text-[22px] font-semibold leading-tight">
-                    {names[trip.id] ?? (status === "loading" ? "…" : sealedName)}
-                  </span>
-                  <span className="mt-0.5 block truncate text-xs text-soft">
-                    {there?.place ?? trip.destination}
-                    {trip.startsOn && ` · ${fmtDate(trip.startsOn)}`}
-                    {trip.endsOn && ` – ${fmtDate(trip.endsOn)}`}
-                    {phase === "after" && " · Recap ready"}
-                  </span>
-                  <span className="mt-2 flex flex-wrap items-center gap-2 text-xs text-soft">
-                    <span className="mono">
-                      {memberCount} {memberCount === 1 ? "person" : "people"}
-                    </span>
-                    {role === "organiser" ? (
-                      <span className="mono rounded bg-well px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink">
-                        Organiser
+                <div className="flex items-start justify-between gap-3 p-5">
+                  <div className="min-w-0 flex-1">
+                    <p className="eyebrow flex items-center gap-1.5 text-night-sun!">
+                      <span aria-hidden className="text-sm leading-none">
+                        {flag}
                       </span>
-                    ) : (
-                      <span className="mono text-[11px] text-soft">· member</span>
-                    )}
+                      <span>{trip.destination}</span>
+                      <span>·</span>
+                      <span>{statusText}</span>
+                    </p>
+                    <p className="display mt-1.5 truncate text-[26px] font-bold leading-tight text-night-ink">
+                      {names[trip.id] ?? (status === "loading" ? "…" : sealedName)}
+                    </p>
+                    <p className="mt-1 truncate text-xs text-night-soft">
+                      {place}
+                      {range ? ` · ${range}` : ""}
+                    </p>
+                  </div>
+                  <Postmark
+                    place={place}
+                    year={(trip.startsOn ?? today).slice(0, 4)}
+                    top={
+                      clock.phase === "after" ? "Home" : clock.phase === "during" ? "Live" : "Soon"
+                    }
+                    size={64}
+                    className="text-night-sun/90"
+                  />
+                </div>
+                <div className="ticket-divider flex items-center justify-between gap-2 px-5 py-3 text-xs text-night-soft">
+                  <span className="mono">
+                    {memberCount} {memberCount === 1 ? "person" : "people"} · Sealed
                   </span>
-                </span>
+                  <span className="mono rounded-full border border-white/15 bg-white/8 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-night-ink">
+                    {role === "organiser" ? "Organiser" : "Member"}
+                  </span>
+                </div>
               </Link>
             </li>
           );

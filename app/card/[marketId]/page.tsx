@@ -10,6 +10,7 @@ import { fmtPies } from "@/lib/pies";
 import { routes } from "@/lib/routes";
 import { currentMember } from "@/lib/session";
 import { DESTINATIONS } from "@/lib/talk";
+import { atmosphereOf } from "@/lib/trips";
 
 // Reachable by URL alone, on purpose (AGENTS.md): only what a member's phone put in `cards`.
 export async function generateMetadata({
@@ -39,7 +40,7 @@ export default async function CardPage({ params }: { params: Promise<{ marketId:
 
   return (
     <div className="mx-auto max-w-md py-2">
-      <article className="relative overflow-hidden rounded-[18px] border border-night-sun/40 bg-night-card text-night-ink shadow-xl">
+      <article className={`ticket atmo-${atmosphereOf(card.trip)}`}>
         <div className="p-5 pb-6">
           <div className="flex items-start justify-between gap-3">
             <p className="eyebrow text-night-sun!">
@@ -50,29 +51,17 @@ export default async function CardPage({ params }: { params: Promise<{ marketId:
               year={year}
               top="Stamped"
               size={64}
-              className="text-night-sun/80"
+              className="text-night-sun/90"
             />
           </div>
-          <h1 className="display mt-2 break-words text-[30px] font-semibold leading-[1.12]">
+          <h1 className="display mt-2 break-words text-[30px] font-bold leading-[1.12]">
             {card.question}
           </h1>
         </div>
 
-        <div className="relative flex items-center justify-end px-5 py-2">
-          <div
-            aria-hidden
-            className="absolute inset-x-0 border-t border-dashed border-night-line"
-          />
+        <div className="ticket-divider flex items-center justify-end px-5 py-3">
           <span
-            aria-hidden
-            className="absolute -left-2.5 h-5 w-5 rounded-full border border-night-sun/40 bg-paper"
-          />
-          <span
-            aria-hidden
-            className="absolute -right-2.5 h-5 w-5 rounded-full border border-night-sun/40 bg-paper"
-          />
-          <span
-            className={`mono relative z-10 inline-flex -rotate-6 items-center gap-1.5 rounded border-2 bg-night-card px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] ${
+            className={`mono relative z-10 inline-flex -rotate-6 items-center gap-1.5 rounded-md border-2 bg-night-card px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] ${
               card.verdict === "yes"
                 ? "border-night-yes text-night-yes-soft"
                 : card.verdict === "no"
