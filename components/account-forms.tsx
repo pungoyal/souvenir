@@ -14,7 +14,7 @@ export function AccountForms({ name: initialName }: { name: string }) {
   return (
     <>
       <section className="mt-7">
-        <h2 className="display text-xl font-bold">Your name</h2>
+        <h2 className="display text-xl font-semibold">Your name</h2>
         <p className="text-xs text-soft">
           What every trip calls you. Has to be distinct on each trip you're on — it's how @mentions
           find you.
@@ -24,7 +24,7 @@ export function AccountForms({ name: initialName }: { name: string }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={40}
-            className="w-64 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+            className="field w-64 text-sm"
           />
           <button
             type="button"
@@ -44,8 +44,8 @@ export function AccountForms({ name: initialName }: { name: string }) {
         </div>
       </section>
 
-      <section className="mt-10 rounded-lg border border-no/40 p-4">
-        <h2 className="display text-xl font-bold text-no-deep">Delete your account</h2>
+      <section className="card mt-10 border-no/40 p-4">
+        <h2 className="display text-xl font-semibold text-no-deep">Delete your account</h2>
         <p className="mt-1 text-xs text-soft">
           Your name, email, picture, passkeys, key backups, and seats go at once, and nothing can
           sign in as you again. What stays is the record every trip keeps of its own game — the
@@ -58,7 +58,7 @@ export function AccountForms({ name: initialName }: { name: string }) {
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             placeholder="DELETE"
-            className="mono w-40 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+            className="field mono w-40 text-sm"
           />
           <button
             type="button"

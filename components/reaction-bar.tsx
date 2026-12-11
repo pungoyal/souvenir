@@ -52,7 +52,7 @@ export function ReactionBar({
         {count > 0 && (
           <span className="flex -space-x-1.5">
             {reactors.slice(0, 4).map((r) => (
-              <span key={r.id} title={r.name} className="rounded-full ring-1 ring-paper">
+              <span key={r.id} title={r.name} className="rounded-full ring-1 ring-surface">
                 <Avatar member={r} size={18} />
               </span>
             ))}

@@ -26,11 +26,9 @@ const chip = (on: boolean) =>
     on ? "border-ink bg-sun-tint" : "border-line bg-surface text-soft"
   }`;
 
-const field =
-  "w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink";
+const field = "field text-sm";
 
-const amountField =
-  "mono w-28 rounded-md border border-line bg-surface px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-ink";
+const amountField = "field mono w-28 min-h-10 py-1.5 text-sm";
 
 /**
  * Add or edit one bill. Fast path: amount, what for, you paid, split equally; more payers and
@@ -193,7 +191,7 @@ export function BillForm({
 
   return (
     <div className="card p-4">
-      <h3 className="display text-xl font-bold">{initial ? "Edit bill" : "Add a bill"}</h3>
+      <h3 className="display text-xl font-semibold">{initial ? "Edit bill" : "Add a bill"}</h3>
 
       <div className="mt-3 grid gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -221,7 +219,7 @@ export function BillForm({
               inputMode="decimal"
               placeholder="0"
               aria-label="Amount"
-              className="mono w-32 rounded-md border border-line bg-surface px-3 py-2 text-lg! font-bold focus:outline-none focus:ring-2 focus:ring-ink"
+              className="field mono w-32 text-lg! font-bold"
             />
           ) : (
             <span className="mono text-lg font-bold">{fmtMoney(currency, totalC)}</span>
@@ -240,7 +238,7 @@ export function BillForm({
               if (!e.target.value) e.target.value = onDate;
             }}
             aria-label="Date"
-            className="rounded-md border border-line bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink"
+            className="field w-auto text-sm"
           />
         </div>
 
@@ -328,7 +326,7 @@ export function BillForm({
             type="button"
             disabled={pending || totalC <= 0 || (split === "custom" && remainingC !== 0)}
             onClick={submit}
-            className="btn btn-ink display px-4 py-2 text-base font-bold"
+            className="btn btn-ink px-4 text-sm font-bold"
           >
             {initial ? "Save changes" : "Add bill"}
           </button>

@@ -34,7 +34,7 @@ export function InboxPage() {
   return (
     <div>
       <BackLink href={routes.trip(tripId)}>Today</BackLink>
-      <h1 className="display text-[28px] font-bold">Activity</h1>
+      <h1 className="display mt-1 text-[30px] font-semibold leading-tight">Activity</h1>
       <p className="mt-1 text-sm text-soft">{t.inboxSub}</p>
 
       {items.length === 0 ? (

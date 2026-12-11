@@ -92,8 +92,8 @@ export default async function Landing() {
       </section>
 
       {/* Nocturnal Obsidian Trust & Compliance Banner */}
-      <section className="mt-10 rounded-[16px] border border-sun/35 bg-night p-6 text-night-ink">
-        <p className="eyebrow text-sun!">Sealed by design · Stamps ≠ Money</p>
+      <section className="mt-10 rounded-[16px] border border-night-sun/35 bg-night-card p-6 text-night-ink">
+        <p className="eyebrow text-night-sun!">Sealed by design · Stamps ≠ Money</p>
         <h2 className="display mt-1.5 text-3xl font-semibold leading-tight">
           Your trip stays between you.
         </h2>
@@ -102,7 +102,7 @@ export default async function Landing() {
             Every call, comment, bill and verdict is encrypted on your phone before it leaves, under
             a key our server never holds. Keys travel only through invite links and synced passkey
             backups.{" "}
-            <Link href={routes.privacy} className="text-sun hover:underline">
+            <Link href={routes.privacy} className="text-night-sun hover:underline">
               Read the plain-words promise →
             </Link>
           </p>

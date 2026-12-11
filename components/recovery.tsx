@@ -45,7 +45,7 @@ export function RecoveryPanel({
   );
 
   return (
-    <div className="card border-sun bg-sun-tint px-4 py-3">
+    <div className="card border-sun/35 bg-sun-tint px-4 py-3">
       <p className="font-semibold">Lost every passkey?</p>
       <p className="mt-0.5 text-xs text-soft">
         A recovery link puts a new passkey on {memberName}'s seat. Whoever opens it becomes{" "}
@@ -68,10 +68,7 @@ export function RecoveryPanel({
           </p>
         </div>
       ) : (
-        button(
-          "Create a recovery link",
-          "mt-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-semibold hover:bg-paper disabled:opacity-40",
-        )
+        button("Create a recovery link", "btn btn-line mt-2 px-3.5 text-sm")
       )}
       {error && <p className="mt-2 text-sm font-semibold text-no-deep">{error}</p>}
     </div>

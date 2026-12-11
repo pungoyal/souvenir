@@ -66,7 +66,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const t = lingoOf(member?.lingo ?? "english");
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Saved theme before first paint; suppressHydrationWarning covers the attribute. */}
         <script
@@ -76,9 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         />
       </head>
-      <body
-        className={`${display.variable} ${body.variable} ${mono.variable} min-h-screen antialiased`}
-      >
+      <body className="min-h-screen antialiased">
         <ErrorReporter />
         <AppBar signedIn={member != null}>
           {member ? (

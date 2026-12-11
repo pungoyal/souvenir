@@ -7,12 +7,12 @@ import { useEffect } from "react";
 import { sendReport } from "@/components/error-reporter";
 import { routes } from "@/lib/routes";
 
-const paper = "#eef0f3";
-const surface = "#ffffff";
-const ink = "#12141a";
-const soft = "#565c6b";
-const line = "#dfe2e8";
-const felt = "#12141a";
+const paper = "#f6f2e9";
+const surface = "#fffdf8";
+const ink = "#1b1815";
+const soft = "#665e53";
+const line = "#e0d8c8";
+const felt = "#1b1815";
 
 export default function GlobalError({
   error,
@@ -46,11 +46,11 @@ export default function GlobalError({
             maxWidth: "28rem",
             padding: "1.5rem",
             border: `1px solid ${line}`,
-            borderRadius: "0.5rem",
+            borderRadius: "0.875rem",
             background: surface,
           }}
         >
-          <h1 style={{ margin: 0, fontSize: "1.5rem", textTransform: "uppercase" }}>
+          <h1 style={{ margin: 0, fontSize: "1.625rem", fontFamily: "Georgia, serif" }}>
             Something went wrong
           </h1>
           <p style={{ color: soft, fontSize: "0.875rem" }}>
@@ -68,9 +68,9 @@ export default function GlobalError({
               style={{
                 padding: "0.5rem 1rem",
                 border: 0,
-                borderRadius: "0.375rem",
+                borderRadius: "0.625rem",
                 background: felt,
-                color: "#fff",
+                color: paper,
                 fontWeight: 600,
                 fontSize: "0.875rem",
               }}

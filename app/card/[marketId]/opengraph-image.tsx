@@ -80,7 +80,6 @@ export default async function Image({ params }: { params: Promise<{ marketId: st
         <div
           style={{
             display: "flex",
-            fontFamily: "Georgia, serif",
             fontSize: question.length > 80 ? 52 : 64,
             fontWeight: 700,
             lineHeight: 1.12,

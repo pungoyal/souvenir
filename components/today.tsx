@@ -148,16 +148,16 @@ export function Today({
       {clock.phase === "after" && (
         <Link
           href={routes.recap(tripId)}
-          className="flex items-center justify-between gap-3 rounded-[14px] border border-sun/40 bg-night p-4 text-night-ink"
+          className="flex items-center justify-between gap-3 rounded-[14px] border border-night-sun/40 bg-night-card p-4 text-night-ink"
         >
           <span>
-            <span className="eyebrow block text-sun!">Season recap</span>
+            <span className="eyebrow block text-night-sun!">Season recap</span>
             <span className="display mt-0.5 block text-2xl font-semibold">{t.recapTitle}</span>
             <span className="mt-0.5 block text-xs text-night-soft">
               The whole trip, summed up and ready for the group chat.
             </span>
           </span>
-          <span className="text-sun">
+          <span className="text-night-sun">
             <Chevron />
           </span>
         </Link>
@@ -190,7 +190,7 @@ export function Today({
           )}
 
         {calls.length > CALLS_SHOWN && (
-          <Link href={routes.calls(tripId)} className="btn btn-line h-10 text-xs">
+          <Link href={routes.calls(tripId)} className="btn btn-line text-xs">
             {calls.length - CALLS_SHOWN} more open{" "}
             {calls.length - CALLS_SHOWN === 1 ? "call" : "calls"} in Calls →
           </Link>
@@ -229,17 +229,11 @@ export function Today({
           {score ? (
             <Link
               href={routes.members(tripId)}
-              className="card flex flex-col justify-between p-3.5 hover:border-ink/40"
+              className="card flex min-w-0 flex-col justify-between p-3.5 hover:border-ink/40"
             >
               <span className="eyebrow">Stamps standing</span>
               <span
-                className={`mono mt-1.5 text-xl font-bold leading-tight ${
-                  score.profitC > 0
-                    ? "text-yes-deep"
-                    : score.profitC < 0
-                      ? "text-no-deep"
-                      : "text-ink"
-                }`}
+                className={`mono mt-1.5 truncate text-lg font-bold leading-tight sm:text-xl ${tone(score.profitC)}`}
               >
                 {score.profitC === 0
                   ? "Level"
@@ -254,39 +248,41 @@ export function Today({
           ) : (
             <Link
               href={routes.calls(tripId)}
-              className="card flex flex-col justify-between p-3.5 hover:border-ink/40"
+              className="card flex min-w-0 flex-col justify-between p-3.5 hover:border-ink/40"
             >
               <span className="eyebrow">Stamps</span>
-              <span className="display mt-1.5 text-lg font-semibold leading-tight">
+              <span className="display mt-1.5 truncate text-lg font-semibold leading-tight">
                 No verdicts yet
               </span>
-              <span className="mt-1 text-xs text-soft">Make the first call →</span>
+              <span className="mt-1 truncate text-xs text-soft">Make the first call →</span>
             </Link>
           )}
 
           <Link
             href={routes.bills(tripId)}
-            className="flex flex-col justify-between rounded-[14px] border border-line border-t-2 border-t-up bg-ledger p-3.5 hover:border-up/60"
+            className="flex min-w-0 flex-col justify-between rounded-[14px] border border-line border-t-2 border-t-up bg-ledger p-3.5 hover:border-up/60"
           >
             <span className="eyebrow">Money ledger</span>
             {primaryMoney ? (
               <>
                 <span
-                  className={`mono mt-1.5 text-xl font-bold leading-tight ${tone(primaryMoney.netC)}`}
+                  className={`mono mt-1.5 truncate text-lg font-bold leading-tight sm:text-xl ${tone(primaryMoney.netC)}`}
                 >
                   {primaryMoney.netC > 0 ? "Owed " : "Owe "}
                   {fmtMoney(primaryMoney.currency, Math.abs(primaryMoney.netC))}
                 </span>
                 <span className="mt-1 truncate text-xs text-soft">
                   {money.length > 1
-                    ? `+ ${fmtMoney(money[1].currency, Math.abs(money[1].netC))} · `
+                    ? `${fmtMoney(money[1].currency, money[1].netC, { sign: true })} · `
                     : ""}
                   <span className="font-semibold text-up">Settle →</span>
                 </span>
               </>
             ) : (
               <>
-                <span className="mono mt-1.5 text-xl font-bold leading-tight text-up">Square</span>
+                <span className="mono mt-1.5 truncate text-lg font-bold leading-tight text-up sm:text-xl">
+                  Square
+                </span>
                 <span className="mt-1 truncate text-xs text-soft">Log a bill →</span>
               </>
             )}

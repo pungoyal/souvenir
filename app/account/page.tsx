@@ -20,7 +20,7 @@ export default async function AccountPage() {
         <Avatar member={me} size={56} />
         <div className="min-w-0">
           <p className="eyebrow">Your account</p>
-          <h1 className="display break-words text-[28px] font-bold leading-tight">{me.name}</h1>
+          <h1 className="display break-words text-[30px] font-semibold leading-tight">{me.name}</h1>
           <p className="break-words text-sm text-soft">
             Since {fmtDate(me.joinedAt)} · {trips.length} trip{trips.length === 1 ? "" : "s"}
             {me.email && ` · ${me.email}`}
@@ -33,7 +33,7 @@ export default async function AccountPage() {
       </div>
 
       <section className="mt-7">
-        <h2 className="display text-xl font-bold">Passkeys</h2>
+        <h2 className="display text-xl font-semibold">Passkeys</h2>
         <p className="text-xs text-soft">
           How you sign in. Each one is a key your own device holds — all we keep is its public half,
           which can verify a signature and nothing else. Add one per device you use, so a lost phone
@@ -45,7 +45,7 @@ export default async function AccountPage() {
       </section>
 
       <section className="mt-7">
-        <h2 className="display text-xl font-bold">This phone</h2>
+        <h2 className="display text-xl font-semibold">This phone</h2>
         <div className="card mt-3 flex flex-wrap items-center gap-2 p-4">
           <form action={signOutAction}>
             <button type="submit" className="btn btn-line px-4 text-sm">

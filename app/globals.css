@@ -14,10 +14,13 @@
 
   /* Nocturnal obsidian surface — stays dark in both themes (Talk, Recap trophy, Verdict Card). */
   --color-night: #0e1015;
+  --color-night-card: #0e1015;
   --color-night-surface: #171a22;
   --color-night-ink: #f5f2eb;
   --color-night-soft: #9b9ca8;
   --color-night-line: #2b3140;
+  --color-night-sun: #ffb627;
+  --color-on-night-sun: #0e1015;
   --color-night-up: #34d399;
   --color-night-yes: #4d8bff;
   --color-night-yes-soft: #a2c4ff;
@@ -48,6 +51,8 @@
   --color-no-press: #992f10;
 
   --color-tab-active: #1b1815;
+  --color-pill-active: #1b1815;
+  --color-on-pill-active: #f5f2eb;
   --color-talk-pill: #1b1815;
   --color-on-talk-pill: #f5f2eb;
   --color-talk-dot: #e59b1a;
@@ -58,7 +63,7 @@
   --radius-xl: 1.125rem;
 }
 
-/* Inline: next/font variables are set on <body>, not :root. */
+/* Inline: next/font variables are attached to <html> (:root) so these resolve everywhere. */
 @theme inline {
   --font-display: var(--font-newsreader), Georgia, serif;
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
@@ -75,6 +80,7 @@
   --color-soft: #9b9ca8;
   --color-line: #2b3140;
   --color-night: #0e1015;
+  --color-night-card: #171a22;
   --color-night-surface: #171a22;
   --color-night-soft: #9b9ca8;
   --color-night-line: #2b3140;
@@ -96,6 +102,8 @@
   --color-no-tint: #381a14;
   --color-no-press: #e54924;
   --color-tab-active: #ffb627;
+  --color-pill-active: #ffb627;
+  --color-on-pill-active: #0e1015;
   --color-talk-pill: #ffb627;
   --color-on-talk-pill: #0e1015;
   --color-talk-dot: #0e1015;
@@ -112,6 +120,7 @@
     --color-soft: #9b9ca8;
     --color-line: #2b3140;
     --color-night: #0e1015;
+    --color-night-card: #171a22;
     --color-night-surface: #171a22;
     --color-night-soft: #9b9ca8;
     --color-night-line: #2b3140;
@@ -133,9 +142,11 @@
     --color-no-tint: #381a14;
     --color-no-press: #e54924;
     --color-tab-active: #ffb627;
-  --color-talk-pill: #ffb627;
-  --color-on-talk-pill: #0e1015;
-  --color-talk-dot: #0e1015;
+    --color-pill-active: #ffb627;
+    --color-on-pill-active: #0e1015;
+    --color-talk-pill: #ffb627;
+    --color-on-talk-pill: #0e1015;
+    --color-talk-dot: #0e1015;
     color-scheme: dark;
   }
 }
@@ -143,7 +154,7 @@
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);
-  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* In the components layer, so a utility at the call site (a tint, a border) still wins. */
@@ -255,7 +266,7 @@ body {
     color: var(--color-soft);
   }
 
-  /* Double-bordered passport ink stamp seal for verdicts. */
+  /* Double-bordered passport ink stamp seal for verdicts; uses individual `rotate` so utilities override cleanly. */
   .inked {
     display: inline-block;
     border: 2px solid currentColor;
@@ -267,7 +278,7 @@ body {
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    transform: rotate(-5deg);
+    rotate: -5deg;
   }
 
   /* Perforated ticket seam for viral Verdict Cards & Join Previews. */
@@ -306,7 +317,11 @@ body:has([data-trip-nav]) footer {
   padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
-/* Full-bleed outward Street Interpreter mode hides the global footer cleanly. */
+/* Full-bleed outward Street Interpreter paints the viewport obsidian without occluding root banners. */
+body:has([data-talk-mode]) {
+  background-color: var(--color-night);
+  color: var(--color-night-ink);
+}
 body:has([data-talk-mode]) footer {
   display: none;
 }

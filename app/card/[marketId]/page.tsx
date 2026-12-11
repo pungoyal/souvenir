@@ -6,6 +6,7 @@ import { Pies } from "@/components/pies";
 import { Postmark } from "@/components/postmark";
 import { cardOf } from "@/lib/data";
 import { fmtDate } from "@/lib/format";
+import { fmtPies } from "@/lib/pies";
 import { routes } from "@/lib/routes";
 import { currentMember } from "@/lib/session";
 import { DESTINATIONS } from "@/lib/talk";
@@ -39,10 +40,10 @@ export default async function CardPage({ params }: { params: Promise<{ marketId:
   return (
     <div className="mx-auto max-w-md py-2">
       {/* Collectible Night-Market Boarding-Pass Verdict Card */}
-      <article className="relative overflow-hidden rounded-[18px] border border-sun/40 bg-night text-night-ink shadow-xl">
+      <article className="relative overflow-hidden rounded-[18px] border border-night-sun/40 bg-night-card text-night-ink shadow-xl">
         <div className="p-5 pb-6">
           <div className="flex items-start justify-between gap-3">
-            <p className="eyebrow text-sun!">
+            <p className="eyebrow text-night-sun!">
               {there?.flag} {card.tripName} · {fmtDate(card.at)}
             </p>
             <Postmark
@@ -50,7 +51,7 @@ export default async function CardPage({ params }: { params: Promise<{ marketId:
               year={year}
               top="Stamped"
               size={64}
-              className="text-sun/80"
+              className="text-night-sun/80"
             />
           </div>
           <h1 className="display mt-2 break-words text-[30px] font-semibold leading-[1.12]">
@@ -66,19 +67,19 @@ export default async function CardPage({ params }: { params: Promise<{ marketId:
           />
           <span
             aria-hidden
-            className="absolute -left-2.5 h-5 w-5 rounded-full border border-sun/40 bg-paper"
+            className="absolute -left-2.5 h-5 w-5 rounded-full border border-night-sun/40 bg-paper"
           />
           <span
             aria-hidden
-            className="absolute -right-2.5 h-5 w-5 rounded-full border border-sun/40 bg-paper"
+            className="absolute -right-2.5 h-5 w-5 rounded-full border border-night-sun/40 bg-paper"
           />
           <span
-            className={`mono relative z-10 inline-flex -rotate-6 items-center gap-1.5 rounded border-2 bg-night px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] ${
+            className={`mono relative z-10 inline-flex -rotate-6 items-center gap-1.5 rounded border-2 bg-night-card px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] ${
               card.verdict === "yes"
                 ? "border-night-yes text-night-yes-soft"
                 : card.verdict === "no"
                   ? "border-night-no text-night-no-soft"
-                  : "border-sun text-sun"
+                  : "border-night-sun text-night-sun"
             }`}
           >
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -92,29 +93,31 @@ export default async function CardPage({ params }: { params: Promise<{ marketId:
             <p className="text-sm text-night-soft">Voided — everyone got their stamps back.</p>
           ) : (
             settled && (
-              <div className="grid grid-cols-2 gap-4">
-                <div>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="min-w-0">
                   <p className="eyebrow text-night-soft!">Called it</p>
                   <ul className="mt-2 space-y-1.5 text-sm">
                     {card.winners.map((w) => (
                       <li key={w.name} className="flex items-center justify-between gap-2">
-                        <span className="truncate font-semibold">{w.name}</span>
+                        <span className="min-w-0 truncate font-semibold">{w.name}</span>
                         <span className="mono shrink-0 font-bold text-night-up">
-                          <Pies c={w.profitC} sign />
+                          {fmtPies(w.profitC, { sign: true })}
                         </span>
                       </li>
                     ))}
                     {card.winners.length === 0 && <li className="text-night-soft">nobody</li>}
                   </ul>
                 </div>
-                <div className="border-l border-night-line pl-4">
+                <div className="min-w-0 border-l border-night-line pl-3 sm:pl-4">
                   <p className="eyebrow text-night-soft!">Missed it</p>
                   <ul className="mt-2 space-y-1.5 text-sm">
                     {card.losers.map((l) => (
                       <li key={l.name} className="flex items-center justify-between gap-2">
-                        <span className="truncate font-semibold text-night-ink/80">{l.name}</span>
+                        <span className="min-w-0 truncate font-semibold text-night-ink/80">
+                          {l.name}
+                        </span>
                         <span className="mono shrink-0 font-bold text-night-no">
-                          <Pies c={l.profitC} sign />
+                          {fmtPies(l.profitC, { sign: true })}
                         </span>
                       </li>
                     ))}

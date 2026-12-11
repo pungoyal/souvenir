@@ -132,7 +132,7 @@ export function CommentsSection({
             setCaret(e.target.selectionStart);
           }}
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
-          className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink"
+          className="field text-sm"
         />
         {suggestions.length > 0 && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">

@@ -62,8 +62,8 @@ export function SendKey({
         onClick={mint}
         className={
           compact
-            ? "rounded-md border border-line px-2 py-0.5 text-xs font-semibold hover:bg-paper disabled:opacity-40"
-            : "rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-semibold hover:bg-paper disabled:opacity-40"
+            ? "rounded-md border border-line px-2 py-0.5 text-xs font-semibold hover:bg-well disabled:opacity-40"
+            : "btn btn-line px-3.5 text-sm"
         }
       >
         {pending ? "Creating…" : self ? "Key for my other phone" : "Send the key"}

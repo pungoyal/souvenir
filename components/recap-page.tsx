@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { piesText } from "@/lib/pies";
+import { fmtPies, piesText } from "@/lib/pies";
 import { routes } from "@/lib/routes";
 import { tripRecap } from "@/lib/views";
 import { Avatar } from "./avatar";
@@ -51,10 +51,10 @@ export function RecapPage({
       ) : (
         <>
           {/* Nocturnal Season Trophy Header */}
-          <section className="rounded-[16px] border border-sun/40 bg-night p-5 text-night-ink">
+          <section className="rounded-[16px] border border-night-sun/40 bg-night-card p-5 text-night-ink">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <p className="eyebrow text-sun!">{eyebrow}</p>
+                <p className="eyebrow text-night-sun!">{eyebrow}</p>
                 <h1 className="display mt-1 text-[32px] font-semibold leading-tight">
                   {t.recapTitle}
                 </h1>
@@ -65,29 +65,29 @@ export function RecapPage({
                 year={year}
                 top={over ? "Home" : "Live"}
                 size={76}
-                className="text-sun"
+                className="text-night-sun"
               />
             </div>
 
             <div className="mt-5 grid grid-cols-3 divide-x divide-night-line border-t border-night-line pt-4">
-              <div className="pr-3">
+              <div className="min-w-0 pr-3">
                 <p className="eyebrow text-night-soft!">Verdicts</p>
-                <p className="mono mt-1 text-2xl font-bold">{recap.resolvedCount}</p>
+                <p className="mono mt-1 truncate text-2xl font-bold">{recap.resolvedCount}</p>
                 <p className="mono text-[11px] text-night-soft">{recap.openCount} open</p>
               </div>
-              <div className="px-3">
+              <div className="min-w-0 px-3">
                 <p className="eyebrow text-night-soft!">Stamps</p>
-                <p className="mono mt-1 text-2xl font-bold">{piesText(recap.totalPoolC)}</p>
+                <p className="mono mt-1 truncate text-2xl font-bold">{fmtPies(recap.totalPoolC)}</p>
                 <p className="mono text-[11px] text-night-soft">in play</p>
               </div>
-              <div className="pl-3">
+              <div className="min-w-0 pl-3">
                 <p className="eyebrow text-night-soft!">Champion</p>
                 <p className="display mt-1 truncate text-2xl font-semibold">
                   {champion ? firstName(champion.member) : "—"}
                 </p>
                 {champion && (
-                  <p className="mono text-[11px] font-semibold text-night-up">
-                    {piesText(champion.profitC, { sign: true })}
+                  <p className="mono truncate text-[11px] font-semibold text-night-up">
+                    {fmtPies(champion.profitC, { sign: true })}
                   </p>
                 )}
               </div>

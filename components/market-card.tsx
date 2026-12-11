@@ -79,7 +79,7 @@ export function MarketCard({
       )}
 
       {open && !compact && mine && view.yesPoolC + view.noPoolC > 0 && (
-        <Link href={`${href}#resolve`} className="btn btn-line h-10 text-sm">
+        <Link href={`${href}#resolve`} className="btn btn-line text-sm">
           Yours to resolve →
         </Link>
       )}
@@ -98,7 +98,7 @@ export function MarketCard({
               )}
             </div>
           )}
-          <Link href={href} className="btn btn-line h-10 text-xs">
+          <Link href={href} className="btn btn-line text-xs">
             View verdict & share card ↗
           </Link>
         </div>

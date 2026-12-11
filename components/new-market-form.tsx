@@ -87,7 +87,7 @@ export function NewMarketForm({
       </label>
 
       {polishAvailable && (
-        <div className="rounded-[20px] bg-sun-tint p-4">
+        <div className="rounded-[14px] border border-sun/35 bg-sun-tint p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm">
               <span className="font-semibold">Want it tightened up?</span>{" "}
@@ -105,7 +105,7 @@ export function NewMarketForm({
 
           {suggestion && (
             <div className="mt-3 min-w-0 rounded-md border border-line bg-surface p-3">
-              <p className="display break-words text-lg font-bold leading-snug">
+              <p className="display break-words text-lg font-semibold leading-snug">
                 {suggestion.question}
               </p>
               <p className="mt-2 whitespace-pre-wrap break-words text-sm">{suggestion.criteria}</p>

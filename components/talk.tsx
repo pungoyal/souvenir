@@ -283,15 +283,17 @@ export function Talk({
     <header className="flex items-center justify-between gap-3">
       <Link
         href={routes.trip(tripId)}
-        className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-night-ink hover:text-sun"
+        className="inline-flex min-h-11 min-w-0 flex-1 items-center gap-2 text-sm font-medium text-night-ink hover:text-night-sun"
       >
-        <span aria-hidden>←</span>
+        <span aria-hidden className="shrink-0">
+          ←
+        </span>
         <span className="display truncate text-lg font-semibold">
           {tripName ?? t.sealedTripName}
         </span>
       </Link>
       {pair.them.particles && (
-        <fieldset className="flex rounded-full border border-night-line bg-night-surface p-0.5">
+        <fieldset className="flex shrink-0 rounded-full border border-night-line bg-night-surface p-0.5">
           <legend className="sr-only">You end polite sentences with</legend>
           {(Object.entries(pair.them.particles) as [Gender, Particle][]).map(([who, particle]) => (
             <button
@@ -301,7 +303,9 @@ export function Talk({
               title={particle.roman}
               onClick={() => setSpeaking(who)}
               className={`min-h-9 rounded-full px-3.5 text-sm font-semibold transition-colors ${
-                speaking === who ? "bg-sun text-on-sun" : "text-night-soft hover:text-night-ink"
+                speaking === who
+                  ? "bg-night-sun text-on-night-sun"
+                  : "text-night-soft hover:text-night-ink"
               }`}
             >
               <span lang={pair.them.code}>{particle.native}</span>
@@ -331,7 +335,7 @@ export function Talk({
                 onClick={() => speak(phrase.said, voice)}
                 className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-night-line/30"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sun text-on-sun">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-night-sun text-on-night-sun">
                   <PlayTriangle size={12} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -365,165 +369,164 @@ export function Talk({
   );
 
   return (
-    <div data-talk-mode className="fixed inset-0 z-30 overflow-y-auto bg-night text-night-ink">
-      <div className="mx-auto flex min-h-full max-w-2xl flex-col gap-4 px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))]">
-        {topBar}
+    <div
+      data-talk-mode
+      className="mx-auto flex min-h-[calc(100dvh-5rem)] max-w-2xl flex-col gap-4 pb-[calc(2rem+env(safe-area-inset-bottom))] text-night-ink"
+    >
+      {topBar}
 
-        {!canInterpret ? (
-          <div className="space-y-4">
-            <div className="rounded-[14px] border border-night-line bg-night-surface p-5 text-sm text-night-soft">
-              The interpreter isn&apos;t switched on here yet. Phrases the trip has kept still play.
-            </div>
-            {phrasebook}
+      {!canInterpret ? (
+        <div className="space-y-4">
+          <div className="rounded-[14px] border border-night-line bg-night-surface p-5 text-sm text-night-soft">
+            The interpreter isn&apos;t switched on here yet. Phrases the trip has kept still play.
           </div>
-        ) : (
-          <>
-            {/* Giant Outward Display Card — built to hold across a night-market counter */}
-            <section
-              aria-label={`Their side, in ${pair.them.language}`}
-              className="flex flex-col gap-3.5 rounded-[14px] border border-night-line border-t-2 border-t-sun bg-night-surface p-5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="eyebrow text-night-soft!">Them · {pair.them.language}</span>
-                <span aria-hidden className="h-2 w-2 rounded-full bg-sun" />
-              </div>
+          {phrasebook}
+        </div>
+      ) : (
+        <>
+          {/* Giant Outward Display Card — built to hold across a night-market counter */}
+          <section
+            aria-label={`Their side, in ${pair.them.language}`}
+            className="flex flex-col gap-3.5 rounded-[14px] border border-night-line border-t-2 border-t-night-sun bg-night-surface p-5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="eyebrow text-night-soft!">Them · {pair.them.language}</span>
+              <span aria-hidden className="h-2 w-2 rounded-full bg-night-sun" />
+            </div>
 
-              {latest ? (
-                <Card
-                  pair={pair}
-                  turn={latest}
-                  onReplay={() => replay(latest)}
-                  onKeep={() => setNaming(latest)}
-                />
-              ) : (
-                <p className="display py-3 text-2xl font-medium leading-snug text-night-soft">
-                  Speak, and it comes out in {pair.them.language}, big enough to hold out across a
-                  counter.
-                </p>
-              )}
-              {latest && keepForm(latest, "rounded-[10px] border border-night-line bg-night p-3")}
-            </section>
-
-            {/* Dual Oversized One-Thumb Mic Dock */}
-            <section aria-label="Voice controls" className="flex flex-col gap-2.5">
-              <Mic
-                label={
-                  listening === "them"
-                    ? "Tap when they finish"
-                    : `They speak · ${pair.them.language}`
-                }
-                tone="theirs"
-                active={listening === "them"}
-                disabled={busy && listening !== "them"}
-                onPress={() => press("them")}
+            {latest ? (
+              <Card
+                pair={pair}
+                turn={latest}
+                onReplay={() => replay(latest)}
+                onKeep={() => setNaming(latest)}
               />
-              <Mic
-                label={
-                  listening === "us" ? "Tap when you're done" : `Tap to speak · ${pair.us.language}`
-                }
-                tone="ours"
-                active={listening === "us"}
-                disabled={busy && listening !== "us"}
-                onPress={() => press("us")}
-              />
-
-              {(partial || listening || thinking) && (
-                <p className="min-h-5 text-center text-sm text-sun" aria-live="polite">
-                  {partial ? (
-                    <span className="italic">{partial}</span>
-                  ) : listening ? (
-                    "Listening…"
-                  ) : (
-                    "Interpreting…"
-                  )}
-                </p>
-              )}
-
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-[10px] border border-no/40 bg-no-tint px-3 py-2 text-center text-sm font-semibold text-no-deep"
-                >
-                  {error}
-                </p>
-              )}
-
-              {/* Dark Carbon Type Fallback */}
-              <div className="mt-1 flex gap-2">
-                <input
-                  value={typed}
-                  onChange={(e) => setTyped(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && typed.trim()) send();
-                  }}
-                  aria-label={`Type it, in ${pair.us.language} or ${pair.them.language}`}
-                  placeholder={`Or type it in ${pair.us.language} or ${pair.them.language}…`}
-                  className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-night-line bg-night-surface px-3.5 text-sm text-night-ink placeholder:text-night-soft focus:border-sun focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={send}
-                  disabled={busy || !typed.trim()}
-                  className="btn min-h-11 shrink-0 border border-night-line bg-night-surface px-4 text-sm text-night-ink hover:bg-night-line"
-                >
-                  Say
-                </button>
-              </div>
-              <p className="mono text-[11px] text-night-soft">
-                Nothing said here is saved unless you keep it.
+            ) : (
+              <p className="display py-3 text-2xl font-medium leading-snug text-night-soft">
+                Speak, and it comes out in {pair.them.language}, big enough to hold out across a
+                counter.
               </p>
-            </section>
-
-            {note && <p className="text-center text-xs text-night-soft">{note}</p>}
-
-            {phrasebook}
-
-            {turns.length > 1 && (
-              <div className="overflow-hidden rounded-[14px] border border-night-line bg-night-surface divide-y divide-night-line">
-                {turns
-                  .slice(0, -1)
-                  .reverse()
-                  .map((turn) => (
-                    <div key={turn.id}>
-                      <div className="flex items-center">
-                        <button
-                          type="button"
-                          onClick={() => replay(turn)}
-                          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
-                        >
-                          <span
-                            className={`h-2 w-2 shrink-0 rounded-full ${
-                              turn.side === "us" ? "bg-night-ink" : "bg-sun"
-                            }`}
-                          />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-semibold text-night-ink">
-                              {turn.said}
-                            </span>
-                            <span className="block truncate text-xs text-night-soft">
-                              {turn.heard}
-                            </span>
-                          </span>
-                          <span className="text-night-soft">
-                            <PlayTriangle size={10} />
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setNaming(naming?.id === turn.id ? null : turn)}
-                          className="min-h-11 shrink-0 self-stretch px-4 text-xs text-sun underline"
-                        >
-                          Keep
-                        </button>
-                      </div>
-                      {keepForm(turn, "px-4 pb-3")}
-                    </div>
-                  ))}
-              </div>
             )}
-          </>
-        )}
-      </div>
+            {latest && keepForm(latest, "rounded-[10px] border border-night-line bg-night p-3")}
+          </section>
+
+          {/* Dual Oversized One-Thumb Mic Dock */}
+          <section aria-label="Voice controls" className="flex flex-col gap-2.5">
+            <Mic
+              label={
+                listening === "them" ? "Tap when they finish" : `They speak · ${pair.them.language}`
+              }
+              tone="theirs"
+              active={listening === "them"}
+              disabled={busy && listening !== "them"}
+              onPress={() => press("them")}
+            />
+            <Mic
+              label={
+                listening === "us" ? "Tap when you're done" : `Tap to speak · ${pair.us.language}`
+              }
+              tone="ours"
+              active={listening === "us"}
+              disabled={busy && listening !== "us"}
+              onPress={() => press("us")}
+            />
+
+            {(partial || listening || thinking) && (
+              <p className="min-h-5 text-center text-sm text-night-sun" aria-live="polite">
+                {partial ? (
+                  <span className="italic">{partial}</span>
+                ) : listening ? (
+                  "Listening…"
+                ) : (
+                  "Interpreting…"
+                )}
+              </p>
+            )}
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-[10px] border border-night-no/40 bg-night-no/15 px-3 py-2 text-center text-sm font-semibold text-night-no-soft"
+              >
+                {error}
+              </p>
+            )}
+
+            {/* Dark Carbon Type Fallback */}
+            <div className="mt-1 flex gap-2">
+              <input
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && typed.trim()) send();
+                }}
+                aria-label={`Type it, in ${pair.us.language} or ${pair.them.language}`}
+                placeholder={`Or type it in ${pair.us.language} or ${pair.them.language}…`}
+                className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-night-line bg-night-surface px-3.5 text-sm text-night-ink placeholder:text-night-soft focus:border-night-sun focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={send}
+                disabled={busy || !typed.trim()}
+                className="btn min-h-11 shrink-0 border border-night-line bg-night-surface px-4 text-sm text-night-ink hover:bg-night-line"
+              >
+                Say
+              </button>
+            </div>
+            <p className="mono text-[11px] text-night-soft">
+              Nothing said here is saved unless you keep it.
+            </p>
+          </section>
+
+          {note && <p className="text-center text-xs text-night-soft">{note}</p>}
+
+          {phrasebook}
+
+          {turns.length > 1 && (
+            <div className="divide-y divide-night-line overflow-hidden rounded-[14px] border border-night-line bg-night-surface">
+              {turns
+                .slice(0, -1)
+                .reverse()
+                .map((turn) => (
+                  <div key={turn.id}>
+                    <div className="flex items-center">
+                      <button
+                        type="button"
+                        onClick={() => replay(turn)}
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
+                      >
+                        <span
+                          className={`h-2 w-2 shrink-0 rounded-full ${
+                            turn.side === "us" ? "bg-night-ink" : "bg-night-sun"
+                          }`}
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-night-ink">
+                            {turn.said}
+                          </span>
+                          <span className="block truncate text-xs text-night-soft">
+                            {turn.heard}
+                          </span>
+                        </span>
+                        <span className="text-night-soft">
+                          <PlayTriangle size={10} />
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setNaming(naming?.id === turn.id ? null : turn)}
+                        className="min-h-11 shrink-0 self-stretch px-4 text-xs text-night-sun underline"
+                      >
+                        Keep
+                      </button>
+                    </div>
+                    {keepForm(turn, "px-4 pb-3")}
+                  </div>
+                ))}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -549,16 +552,16 @@ function Mic({
       aria-pressed={active}
       className={`btn w-full rounded-[14px] font-semibold disabled:opacity-40 ${
         active
-          ? "h-[80px] bg-no text-base text-white"
+          ? "h-[80px] bg-night-no text-base font-bold text-night"
           : tone === "ours"
-            ? "btn-sun h-[80px] text-base font-bold"
+            ? "h-[80px] bg-night-sun text-base font-bold text-on-night-sun hover:opacity-90"
             : "h-[64px] border border-night-line bg-night-surface text-sm text-night-ink hover:bg-night-line/60"
       }`}
     >
       {active ? (
         <span aria-hidden className="h-3.5 w-3.5 rounded-xs bg-current" />
       ) : (
-        <span className={tone === "theirs" ? "text-sun" : ""}>
+        <span className={tone === "theirs" ? "text-night-sun" : ""}>
           <MicIcon size={20} />
         </span>
       )}
@@ -591,13 +594,13 @@ function KeepForm({
           if (e.key === "Escape") onCancel();
         }}
         placeholder="Call it something — “no peanuts”"
-        className="min-h-10 min-w-0 flex-1 rounded-lg border border-night-line bg-night-surface px-3 text-sm text-night-ink placeholder:text-night-soft focus:border-sun focus:outline-none"
+        className="min-h-10 min-w-0 flex-1 rounded-lg border border-night-line bg-night-surface px-3 text-sm text-night-ink placeholder:text-night-soft focus:border-night-sun focus:outline-none"
       />
       <button
         type="button"
         onClick={() => onKeep(name)}
         disabled={busy || !slug}
-        className="btn btn-sun min-h-10 shrink-0 px-3 text-xs font-bold"
+        className="btn min-h-10 shrink-0 bg-night-sun px-3 text-xs font-bold text-on-night-sun"
       >
         Keep
       </button>
@@ -631,14 +634,14 @@ function Card({
   const target = speakerOf(pair, otherSide(turn.side));
   return (
     <div className="flex flex-col gap-2.5">
-      {!outbound && <p className="eyebrow text-sun!">They said</p>}
+      {!outbound && <p className="eyebrow text-night-sun!">They said</p>}
       <p
         lang={target.code}
         className="break-words text-[34px] font-bold leading-tight text-night-ink"
       >
         {turn.said}
       </p>
-      {turn.roman && <p className="mono text-sm text-sun">{turn.roman}</p>}
+      {turn.roman && <p className="mono text-sm text-night-sun">{turn.roman}</p>}
       <p className="text-xs leading-relaxed text-night-soft">
         {outbound ? `You said “${turn.heard}”` : `In their words: “${turn.heard}”`}
         {turn.literal && outbound && ` · literally: ${turn.literal}`}

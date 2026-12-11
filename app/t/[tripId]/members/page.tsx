@@ -236,7 +236,7 @@ function Section({
 }) {
   return (
     <section id={id} className="mt-6 scroll-mt-4">
-      <h2 className="display text-xl font-bold">{title}</h2>
+      <h2 className="display text-xl font-semibold">{title}</h2>
       {note && <p className="mt-0.5 text-[13px] text-soft">{note}</p>}
       {children}
     </section>

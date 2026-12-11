@@ -27,9 +27,10 @@ export function TripHeader({
   const [seen] = useState(() => seenMarkets(tripId));
   const waiting = state ? needsYou(state, people, me.id, seenAt, new Date(), seen).length : 0;
 
-  // Street Interpreter runs as a full-bleed outward tool with its own minimal bar and zero tabs.
+  // Street Interpreter runs as a full-bleed outward tool only once the trip is unlocked;
+  // keyless/loading states keep the header & tabs so the member is never trapped.
   const talkRoute = routes.talk(tripId);
-  if (pathname === talkRoute || pathname.startsWith(`${talkRoute}/`)) {
+  if ((pathname === talkRoute || pathname.startsWith(`${talkRoute}/`)) && state) {
     return null;
   }
 
@@ -61,17 +62,17 @@ export function TripHeader({
             <Link
               href={talkRoute}
               aria-label={`Open ${talkLabel} interpreter`}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-talk-pill px-3.5 text-xs font-semibold text-on-talk-pill transition-opacity hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-talk-pill px-3.5 text-xs font-semibold text-on-talk-pill transition-opacity hover:opacity-90"
             >
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-talk-dot" />
+              <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-talk-dot" />
               <MicIcon size={14} />
-              <span className="max-w-[76px] truncate">{talkLabel}</span>
+              <span className="max-w-[100px] truncate">{talkLabel}</span>
             </Link>
           )}
           <Link
             href={routes.account}
             aria-label="Your account"
-            className="shrink-0 rounded-full ring-1 ring-line"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1 ring-line"
           >
             <Avatar member={me} size={38} />
           </Link>

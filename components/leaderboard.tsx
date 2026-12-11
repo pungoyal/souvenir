@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { fmtPct, piesText } from "@/lib/pies";
+import { fmtPct, fmtPies } from "@/lib/pies";
 import { routes } from "@/lib/routes";
 import { leaderboard, type MemberStats, tripRecap } from "@/lib/views";
 import { Avatar } from "./avatar";
@@ -50,39 +50,39 @@ export function Leaderboard({
       {recap.resolvedCount > 0 && (
         <Link
           href={routes.recap(tripId)}
-          className="block rounded-[14px] border border-sun/35 bg-night p-4 text-night-ink transition-colors hover:border-sun/70"
+          className="block rounded-[14px] border border-night-sun/35 bg-night-card p-4 text-night-ink transition-colors hover:border-night-sun/70"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="eyebrow text-sun!">
+              <p className="eyebrow text-night-sun!">
                 Season recap · {recap.resolvedCount}{" "}
                 {recap.resolvedCount === 1 ? "verdict" : "verdicts"}
               </p>
               <p className="display mt-1 text-2xl font-semibold leading-tight">{t.recapTitle}</p>
             </div>
-            <span className="mono shrink-0 rounded border border-dashed border-sun/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-sun">
+            <span className="mono shrink-0 rounded border border-dashed border-night-sun/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-night-sun">
               Stamped
             </span>
           </div>
 
           <div className="mt-3.5 grid grid-cols-3 divide-x divide-night-line border-y border-night-line py-2.5 text-xs">
-            <div className="pr-2">
+            <div className="min-w-0 pr-2">
               <p className="eyebrow text-[10px]! text-night-soft!">Leader</p>
               <p className="mono mt-0.5 truncate font-semibold text-night-ink">
                 {leader
-                  ? `${firstName(leader.member)} (${piesText(leader.profitC, { sign: true })})`
+                  ? `${firstName(leader.member)} ${fmtPies(leader.profitC, { sign: true })}`
                   : "—"}
               </p>
             </div>
-            <div className="px-2">
+            <div className="min-w-0 px-2">
               <p className="eyebrow text-[10px]! text-night-soft!">Biggest swing</p>
               <p className="mono mt-0.5 truncate font-semibold text-night-ink">
                 {biggestSwing
-                  ? `${firstName(biggestSwing.member)} (${piesText(biggestSwing.profitC, { sign: true })})`
+                  ? `${firstName(biggestSwing.member)} ${fmtPies(biggestSwing.profitC, { sign: true })}`
                   : "—"}
               </p>
             </div>
-            <div className="pl-2">
+            <div className="min-w-0 pl-2">
               <p className="eyebrow text-[10px]! text-night-soft!">Top rivalry</p>
               <p className="mono mt-0.5 truncate font-semibold text-night-ink">
                 {topRivalry
@@ -92,7 +92,7 @@ export function Leaderboard({
             </div>
           </div>
 
-          <p className="mt-2.5 flex items-center justify-between text-xs font-semibold text-sun">
+          <p className="mt-2.5 flex items-center justify-between text-xs font-semibold text-night-sun">
             <span>Open full recap &amp; share</span>
             <span aria-hidden>↗</span>
           </p>

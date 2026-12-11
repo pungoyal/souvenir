@@ -9,15 +9,13 @@ import { useAct } from "./use-act";
 
 const DEFAULT_PIES = 3;
 
-function buildPresets(maxPies: number): { value: number; tag?: string }[] {
-  if (maxPies <= 1) return [{ value: 1 }];
+function buildPresets(maxPies: number): { value: number; label: string }[] {
   const raw = [1, 3, 5, maxPies];
   const unique = [...new Set(raw.filter((n) => n >= 1 && n <= maxPies))].sort((a, b) => a - b);
-  return unique.map((value) => {
-    if (value === maxPies && unique.length > 2) return { value, tag: "Max" };
-    if (value === 3 && maxPies >= 5) return { value, tag: "Solid" };
-    return { value };
-  });
+  return unique.map((value) => ({
+    value,
+    label: value === maxPies && unique.length > 2 ? `${value} Max` : String(value),
+  }));
 }
 
 /** One side per member (lib/replay): once a side is taken this adds to it or switches. */
@@ -47,21 +45,41 @@ export function BetPanel({
   const switchSide = () => act(() => append({ t: "switch", marketId }));
   const other: Side = mySide === "yes" ? "no" : "yes";
 
-  const selector = (
+  const selector = maxPies > 1 && (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
         <span className="eyebrow">
           {mySide ? "Add stamps" : "Back with stamps"}
           <span className="sr-only">, up to {maxPies}</span>
         </span>
-        {maxPies > 1 && (
-          <span className="mono text-[11px] text-soft">
-            up to {maxPies} {stampsWord(toCents(maxPies))}
+        {/* Fine-tune controls beside presets so any intermediate integer is still reachable. */}
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label="One stamp fewer"
+            disabled={clamped <= 1 || pending}
+            onClick={() => setPies(clamped - 1)}
+            className="mono flex h-7 w-7 items-center justify-center rounded-md border border-line bg-surface text-sm font-bold text-ink hover:bg-well disabled:opacity-35"
+          >
+            −
+          </button>
+          <span className="mono min-w-14 text-center text-xs font-bold text-ink" aria-live="polite">
+            {clamped} {stampsWord(toCents(clamped))}
           </span>
-        )}
+          <button
+            type="button"
+            aria-label="One stamp more"
+            disabled={clamped >= maxPies || pending}
+            onClick={() => setPies(clamped + 1)}
+            className="mono flex h-7 w-7 items-center justify-center rounded-md border border-line bg-surface text-sm font-bold text-ink hover:bg-well disabled:opacity-35"
+          >
+            +
+          </button>
+        </div>
       </div>
+
       <fieldset
-        aria-label="Conviction in stamps"
+        aria-label="Stamp presets"
         className="grid gap-1 rounded-[10px] border border-line bg-well p-1"
         style={{ gridTemplateColumns: `repeat(${presets.length}, minmax(0, 1fr))` }}
       >
@@ -74,19 +92,13 @@ export function BetPanel({
               disabled={pending}
               aria-pressed={active}
               onClick={() => setPies(p.value)}
-              className={`mono flex min-h-10 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-semibold transition-colors disabled:opacity-40 ${
+              className={`mono flex min-h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-lg px-1.5 text-xs font-semibold transition-colors disabled:opacity-40 ${
                 active
-                  ? "bg-talk-pill text-on-talk-pill shadow-xs"
+                  ? "bg-pill-active text-on-pill-active shadow-xs"
                   : "text-soft hover:bg-surface/60 hover:text-ink"
               }`}
             >
-              {active && p.tag && (
-                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-talk-dot" />
-              )}
-              <span>
-                {p.value}
-                {p.tag ? ` · ${p.tag}` : ""}
-              </span>
+              {p.label}
             </button>
           );
         })}

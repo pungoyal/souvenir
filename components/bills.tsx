@@ -107,15 +107,15 @@ export function Bills({
           {who(transfer.from)} {transfer.from.id === meId ? "pay" : "pays"}{" "}
           {who(transfer.to, "you")}
         </span>
-      </span>
-      <span className="mono shrink-0 text-sm font-bold text-ink">
-        {fmtMoney(currency, transfer.amountC)}
+        <span className="mono block text-sm font-bold text-ink">
+          {fmtMoney(currency, transfer.amountC)}
+        </span>
       </span>
       <button
         type="button"
         disabled={pending}
         onClick={() => recordTransfer(transfer.from, transfer.to, currency, transfer.amountC)}
-        className="btn btn-line min-h-9 shrink-0 px-3 text-xs"
+        className="btn btn-line min-h-10 shrink-0 px-3 text-xs"
       >
         Mark paid
       </button>
@@ -486,8 +486,7 @@ function PaymentForm({
   const [onDate, setOnDate] = useState(todayLocal());
 
   const amountC = parseAmount(amountText);
-  const select =
-    "rounded-md border border-line bg-surface px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink";
+  const select = "field w-auto min-h-10 py-1.5 text-sm";
   const memberSelect = (value: string, onChange: (id: string) => void, label: string) => (
     <select
       value={value}
@@ -533,7 +532,7 @@ function PaymentForm({
           inputMode="decimal"
           placeholder="0"
           aria-label="Amount paid back"
-          className="mono w-28 rounded-md border border-line bg-surface px-2.5 py-2 font-bold focus:outline-none focus:ring-2 focus:ring-ink"
+          className="field mono w-28 min-h-10 py-1.5 font-bold"
         />
         <input
           type="date"

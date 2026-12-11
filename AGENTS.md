@@ -283,7 +283,7 @@ hook manager): biome on staged files, tsc, full test suite.
   since that service is told a side and looks the language up itself.
   Which two languages is the trip's configuration, not code: `homeLanguage`
   and `destination` resolve through `lib/talk` `pairFor(trip)`, which returns
-  null — talk tab hidden — when there is nothing to interpret. The destination
+  null — interpreter header pill hidden — when there is nothing to interpret. The destination
   decides the voice, the prompt, and the foreign currency; `lib/trips`
   `tripConfig` derives that currency and drops it when it is the home one, so
   a domestic trip has one currency and no bill ever asks. A new destination is

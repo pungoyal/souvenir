@@ -92,8 +92,9 @@ interpreter's rule), the currency, and the IANA zone the trip's days run on.
   and the starters follow it.
 - **Talking to locals.** `/talk` is a two-way interpreter on one phone: tap
   your side, speak, and it says it out loud in the local language; hand the
-  phone over and it comes back in yours. The tab is hidden when the group
-  already speaks the local language. Nothing is stored — the conversation
+  phone over and it comes back in yours. It launches from the persistent header
+  pill into a full-bleed outward mode with no tab bar, and the pill is hidden
+  when the group already speaks the local language. Nothing is stored — the conversation
   lives in the tab — except a phrase a member deliberately keeps, which lands
   in the sealed log as the trip's phrasebook, carrying its language so it is
   read by the right voice later or by none. Listening is the browser's own
