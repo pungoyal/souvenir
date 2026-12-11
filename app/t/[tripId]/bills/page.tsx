@@ -28,9 +28,9 @@ export default async function BillsPage({ params }: { params: Promise<{ tripId: 
 
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <h1 className="display text-[30px] font-semibold leading-none">{t.billsTitle}</h1>
-        <span className="mono rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-semibold tracking-wider text-soft">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="display text-[30px] font-semibold leading-tight">{t.billsTitle}</h1>
+        <span className="mono shrink-0 whitespace-nowrap rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-semibold tracking-wider text-soft">
           {pairPill}
         </span>
       </div>

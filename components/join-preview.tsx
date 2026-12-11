@@ -26,7 +26,7 @@ export function JoinPreview({ code, sealed }: { code: string; sealed: string | n
     <div className="mt-2">
       <p className="display text-[28px] font-semibold leading-tight text-ink">{preview.name}</p>
       {preview.questions.length > 0 && (
-        <div className="ticket-seam mt-3.5 pt-3.5">
+        <div className="mt-3.5 border-t border-dashed border-line pt-3.5">
           <p className="eyebrow">Open calls waiting</p>
           <ul className="mt-2 space-y-2 text-sm">
             {preview.questions.map((q) => (

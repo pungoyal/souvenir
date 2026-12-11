@@ -52,7 +52,6 @@ export function BetPanel({
           {mySide ? "Add stamps" : "Back with stamps"}
           <span className="sr-only">, up to {maxPies}</span>
         </span>
-        {/* Fine-tune controls beside presets so any intermediate integer is still reachable. */}
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -94,7 +93,7 @@ export function BetPanel({
               onClick={() => setPies(p.value)}
               className={`mono flex min-h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-lg px-1.5 text-xs font-semibold transition-colors disabled:opacity-40 ${
                 active
-                  ? "bg-pill-active text-on-pill-active shadow-xs"
+                  ? "bg-pill text-on-pill shadow-xs"
                   : "text-soft hover:bg-surface/60 hover:text-ink"
               }`}
             >

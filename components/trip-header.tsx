@@ -23,16 +23,19 @@ export function TripHeader({
   talkLabel: string | null;
 }) {
   const pathname = usePathname();
-  const { state, me, people, seenAt, name, t } = useTrip();
+  const { state, ready, sealed, unreadable, me, people, seenAt, name, t } = useTrip();
   const [seen] = useState(() => seenMarkets(tripId));
   const waiting = state ? needsYou(state, people, me.id, seenAt, new Date(), seen).length : 0;
 
-  // Street Interpreter runs as a full-bleed outward tool only once the trip is unlocked;
-  // keyless/loading states keep the header & tabs so the member is never trapped.
+  // Match <Sealed>'s open predicate so loading, wrong-key, keyless, and domestic /talk stay navigable.
   const talkRoute = routes.talk(tripId);
-  if ((pathname === talkRoute || pathname.startsWith(`${talkRoute}/`)) && state) {
-    return null;
-  }
+  const talkOpen =
+    talkLabel !== null &&
+    (pathname === talkRoute || pathname.startsWith(`${talkRoute}/`)) &&
+    Boolean(state) &&
+    ready &&
+    !(sealed > 0 && unreadable === sealed);
+  if (talkOpen) return null;
 
   return (
     <>
@@ -62,9 +65,9 @@ export function TripHeader({
             <Link
               href={talkRoute}
               aria-label={`Open ${talkLabel} interpreter`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-talk-pill px-3.5 text-xs font-semibold text-on-talk-pill transition-opacity hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pill px-3.5 text-xs font-semibold text-on-pill transition-opacity hover:opacity-90"
             >
-              <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-talk-dot" />
+              <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-pill-dot" />
               <MicIcon size={14} />
               <span className="max-w-[100px] truncate">{talkLabel}</span>
             </Link>

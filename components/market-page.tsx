@@ -62,7 +62,6 @@ export function MarketPage({
         <StatusChip status={market.status} />
       </div>
 
-      {/* Hero Prediction Block */}
       <section className="card flex flex-col gap-3.5 p-4">
         <p className="eyebrow">
           {mine ? "You asked" : `${creator.name} asked`} · {timeAgo(market.createdAt)}
@@ -93,7 +92,6 @@ export function MarketPage({
         </div>
       </section>
 
-      {/* Resolved Verdict Card */}
       {!isOpen && (
         <section className="card p-4">
           <p className="eyebrow">Verdict on the record</p>
@@ -140,7 +138,6 @@ export function MarketPage({
         </section>
       )}
 
-      {/* Criteria Card with Left Ochre Rule */}
       <section className="card border-l-[3px] border-l-sun p-4">
         <p className="eyebrow text-sun-deep!">How it&apos;s decided</p>
         <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed">
@@ -148,14 +145,12 @@ export function MarketPage({
         </p>
       </section>
 
-      {/* Creator Resolve Drawer */}
       {isOpen && mine && (
         <div id="resolve" className="scroll-mt-4">
           <ResolvePanel marketId={market.id} />
         </div>
       )}
 
-      {/* Who Called What */}
       <section className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
           <h2 className="eyebrow">Who called what</h2>
@@ -188,7 +183,6 @@ export function MarketPage({
         )}
       </section>
 
-      {/* Table Talk */}
       <section id="talk" className="card scroll-mt-4 overflow-hidden">
         <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
           <h2 className="eyebrow">{t.commentsHeading}</h2>

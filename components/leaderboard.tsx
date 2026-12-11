@@ -46,7 +46,6 @@ export function Leaderboard({
 
   return (
     <div className="mt-4 flex flex-col gap-4">
-      {/* Nocturnal Season Recap Trophy Teaser */}
       {recap.resolvedCount > 0 && (
         <Link
           href={routes.recap(tripId)}
@@ -99,7 +98,6 @@ export function Leaderboard({
         </Link>
       )}
 
-      {/* Unified Ranked Table */}
       <section className="card overflow-hidden">
         <div className="border-b border-line px-4 py-3.5">
           <h2 className="display text-[22px] font-semibold leading-tight">{t.leaderboardTitle}</h2>

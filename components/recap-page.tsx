@@ -10,7 +10,7 @@ import { Pies } from "./pies";
 import { Postmark } from "./postmark";
 import { ShareRecap } from "./share-recap";
 import { useOpenTrip } from "./trip-store";
-import { BackLink, EmptyState } from "./ui";
+import { BackLink, EmptyState, tone } from "./ui";
 
 export function RecapPage({
   eyebrow,
@@ -50,7 +50,6 @@ export function RecapPage({
         </div>
       ) : (
         <>
-          {/* Nocturnal Season Trophy Header */}
           <section className="rounded-[16px] border border-night-sun/40 bg-night-card p-5 text-night-ink">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
@@ -94,7 +93,6 @@ export function RecapPage({
             </div>
           </section>
 
-          {/* Biggest Swings */}
           {(recap.biggestWin || recap.biggestLoss) && (
             <section className="flex flex-col gap-2">
               <h2 className="eyebrow">Biggest swings</h2>
@@ -109,7 +107,6 @@ export function RecapPage({
             </section>
           )}
 
-          {/* Rivalries */}
           {recap.rivalries.length > 0 && (
             <section className="card overflow-hidden">
               <div className="border-b border-line px-4 py-3">
@@ -143,7 +140,6 @@ export function RecapPage({
             </section>
           )}
 
-          {/* Final Table */}
           <section className="card overflow-hidden">
             <div className="border-b border-line px-4 py-3">
               <h2 className="eyebrow">Final table</h2>
@@ -172,11 +168,7 @@ export function RecapPage({
                   <span className="mono text-xs text-soft">
                     {s.wins}–{s.losses}
                   </span>
-                  <span
-                    className={`mono w-16 text-right font-bold ${
-                      s.profitC > 0 ? "text-up" : s.profitC < 0 ? "text-no-deep" : "text-soft"
-                    }`}
-                  >
+                  <span className={`mono w-16 text-right font-bold ${tone(s.profitC)}`}>
                     <Pies c={s.profitC} sign />
                   </span>
                 </li>

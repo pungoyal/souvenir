@@ -124,7 +124,6 @@ export function Bills({
 
   return (
     <div className="mt-4 grid gap-4">
-      {/* Calm Financial Register Hero Card */}
       <section className="flex flex-col gap-3.5 rounded-[14px] border border-line border-t-2 border-t-up bg-ledger p-4">
         {mine.length === 0 ? (
           <div>
@@ -199,7 +198,6 @@ export function Bills({
         />
       )}
 
-      {/* Fewest Transfers Settlement Plan */}
       {settlement && settlement.plan.length > 0 && (
         <section className="card overflow-hidden">
           <div className="flex items-baseline justify-between gap-2 border-b border-line px-4 py-3">
@@ -282,7 +280,6 @@ export function Bills({
             ),
         )}
 
-      {/* Breakdown fallback when bills exist without a multi-currency FX settlement card */}
       {bills.length > 0 && (!settlement || settlement.plan.length === 0) && (
         <details className="card group px-4">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
@@ -321,7 +318,6 @@ export function Bills({
         </details>
       )}
 
-      {/* Daily Expense Ledger */}
       {bills.length === 0 ? (
         <EmptyState title={t.billsEmptyTitle} />
       ) : (

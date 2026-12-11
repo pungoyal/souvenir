@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { routes } from "@/lib/routes";
 import { CallsIcon, GroupIcon, MoneyIcon, TodayIcon } from "./ui";
 
-/** Balanced 4-tab trip spine — identical whether domestic or international. */
 export function TripNav({ tripId, waiting }: { tripId: string; waiting: number }) {
   const pathname = usePathname();
   const home = routes.trip(tripId);

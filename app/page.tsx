@@ -13,7 +13,6 @@ export default async function Landing() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      {/* Hero Editorial Keepsake Card */}
       <section className="mt-1 rounded-[18px] border border-sun/40 bg-sun-tint p-6 sm:p-10">
         <div className="flex items-start justify-between gap-4">
           <p className="eyebrow text-sun-deep!">For a friend group going somewhere</p>
@@ -50,14 +49,13 @@ export default async function Landing() {
         </p>
       </section>
 
-      {/* Three Things, One Table */}
       <section className="mt-10">
         <p className="eyebrow">Three things, one table</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <Pillar
             dot="bg-yes"
             title="Call it"
-            body="Turn 'are you actually coming' into a yes-or-no call backed by stamps. Winners split exactly what the other side put in — zero house, zero odds."
+            body="Turn 'are you actually coming' into a yes-or-no call backed by stamps. Winners split exactly what the other side put in — no house, pure zero-sum."
           />
           <Pillar
             dot="bg-up"
@@ -72,7 +70,6 @@ export default async function Landing() {
         </div>
       </section>
 
-      {/* How It Works */}
       <section className="mt-10">
         <p className="eyebrow">How a trip runs</p>
         <ol className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -91,7 +88,6 @@ export default async function Landing() {
         </ol>
       </section>
 
-      {/* Nocturnal Obsidian Trust & Compliance Banner */}
       <section className="mt-10 rounded-[16px] border border-night-sun/35 bg-night-card p-6 text-night-ink">
         <p className="eyebrow text-night-sun!">Sealed by design · Stamps ≠ Money</p>
         <h2 className="display mt-1.5 text-3xl font-semibold leading-tight">
@@ -114,7 +110,6 @@ export default async function Landing() {
         </div>
       </section>
 
-      {/* Passkey Organiser Start Card */}
       <section id="start" className="card mx-auto mt-10 max-w-sm p-6">
         <p className="eyebrow">Start in 30 seconds</p>
         <p className="display mt-1 text-3xl font-semibold">You&apos;re the organiser</p>

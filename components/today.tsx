@@ -80,7 +80,6 @@ export function Today({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Compact Hero Keepsake Card */}
       <section className="relative overflow-hidden rounded-[14px] border border-sun/35 bg-sun-tint p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -163,7 +162,6 @@ export function Today({
         </Link>
       )}
 
-      {/* Focused Triage Queue */}
       <section className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -223,7 +221,6 @@ export function Today({
         {mentions.map((n) => n.kind === "mention" && <Mention key={n.commentId} need={n} />)}
       </section>
 
-      {/* Two-Column Glance Strip: Strict visual separation between Stamps and Real Money */}
       {(score || primaryMoney || clock.phase === "before") && (
         <section className="grid grid-cols-2 gap-2.5">
           {score ? (

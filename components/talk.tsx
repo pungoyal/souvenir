@@ -1,9 +1,5 @@
 "use client";
 
-// Full-bleed outward street interpreter: tap your side, speak, hold the phone out.
-// Always renders in high-contrast nocturnal obsidian so it reads cleanly across a
-// dark counter or bright street without exposing trip navigation tabs.
-
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { interpretAction } from "@/app/actions";
@@ -384,7 +380,6 @@ export function Talk({
         </div>
       ) : (
         <>
-          {/* Giant Outward Display Card — built to hold across a night-market counter */}
           <section
             aria-label={`Their side, in ${pair.them.language}`}
             className="flex flex-col gap-3.5 rounded-[14px] border border-night-line border-t-2 border-t-night-sun bg-night-surface p-5"
@@ -410,7 +405,6 @@ export function Talk({
             {latest && keepForm(latest, "rounded-[10px] border border-night-line bg-night p-3")}
           </section>
 
-          {/* Dual Oversized One-Thumb Mic Dock */}
           <section aria-label="Voice controls" className="flex flex-col gap-2.5">
             <Mic
               label={
@@ -452,7 +446,6 @@ export function Talk({
               </p>
             )}
 
-            {/* Dark Carbon Type Fallback */}
             <div className="mt-1 flex gap-2">
               <input
                 value={typed}
