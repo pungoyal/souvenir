@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import { AppBar } from "@/components/app-bar";
 import { Avatar } from "@/components/avatar";
@@ -20,8 +20,13 @@ import { routes } from "@/lib/routes";
 import { currentMember } from "@/lib/session";
 import "./globals.css";
 
-const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk" });
-const body = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const display = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-newsreader",
+  style: ["normal", "italic"],
+});
+const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
   // Standalone deploy: no platform env supplies a base, so og:image would resolve to localhost.
@@ -41,8 +46,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef0f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1014" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f2e9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1015" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -71,17 +76,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         />
       </head>
-      <body className={`${display.variable} ${body.variable} min-h-screen antialiased`}>
+      <body
+        className={`${display.variable} ${body.variable} ${mono.variable} min-h-screen antialiased`}
+      >
         <ErrorReporter />
         <AppBar signedIn={member != null}>
           {member ? (
             <Link
               href={routes.account}
-              className="flex min-h-11 items-center gap-2 rounded-full bg-surface p-1.5 sm:pl-4"
+              className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface p-1.5 sm:pl-3.5"
               title="Your account"
             >
               <span className="hidden text-sm font-semibold sm:inline">{member.name}</span>
-              <Avatar member={member} size={32} />
+              <Avatar member={member} size={30} />
             </Link>
           ) : (
             <Link href={routes.signin} className="btn btn-line px-4 text-sm">
@@ -108,9 +115,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               wrapped={passkeys.filter((p) => p.wrapped).map((p) => p.id)}
             />
           )}
-          <main className="mx-auto max-w-5xl px-5 py-5">{children}</main>
+          <main className="mx-auto max-w-5xl px-4 py-4 sm:px-5 sm:py-5">{children}</main>
         </KeyringProvider>
-        <footer className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-4 text-xs text-soft">
+        <footer className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 border-t border-line/60 px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-4 text-xs text-soft sm:px-5">
           <span>{t.footer}</span>
           <span className="ml-auto flex gap-3">
             <ThemeToggle />

@@ -13,13 +13,13 @@ export function AppBar({ signedIn, children }: { signedIn: boolean; children: Re
   }
   return (
     <header className="pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex max-w-5xl items-center gap-4 px-5 pt-4">
+      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 pt-4 sm:px-5">
         <Link
           href={signedIn ? routes.trips : routes.home}
           className="flex min-h-11 items-center gap-2.5"
         >
           <Logo size={32} className="rounded-[22%]" />
-          <span className="display text-xl font-bold">Souvenir</span>
+          <span className="display text-[22px] font-semibold tracking-tight">Souvenir</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">{children}</div>
       </div>

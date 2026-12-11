@@ -35,23 +35,22 @@ export function ShareRecap({
     }
   };
   return (
-    <div className="mt-7 flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        onClick={share}
-        className="btn btn-ink display px-4 py-2 text-lg font-bold"
-      >
-        Share the table
-      </button>
-      <a
-        href={`https://wa.me/?text=${encodeURIComponent(text)}`}
-        target="_blank"
-        rel="noreferrer"
-        className="btn btn-line px-3 py-2 text-sm"
-      >
-        WhatsApp
-      </a>
-      {done && <span className="text-xs text-soft">{done}</span>}
+    <div className="mt-2 flex flex-col gap-2">
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={share} className="btn btn-sun h-12 text-sm font-bold">
+          Copy recap ↗
+        </button>
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(text)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="btn btn-line h-12 text-sm"
+        >
+          Share on WhatsApp
+        </a>
+      </div>
+      {done && <p className="text-center text-xs text-soft">{done}</p>}
+      <p className="mono text-center text-[11px] text-soft">Souvenir · stamps are never money</p>
     </div>
   );
 }

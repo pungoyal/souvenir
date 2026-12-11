@@ -7,98 +7,102 @@ import { useAct } from "./use-act";
 
 type Outcome = Side | "refunded";
 
-const OPTIONS: { value: Outcome; label: string; hint: string | null }[] = [
-  { value: "yes", label: "It happened", hint: "The yes side splits the whole pool." },
-  { value: "no", label: "It didn't", hint: "The no side splits the whole pool." },
-  { value: "refunded", label: "Void", hint: null },
-];
-
 export function ResolvePanel({ marketId }: { marketId: string }) {
   const { t, append } = useTrip();
   const { pending, error, act } = useAct(t.oops);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [note, setNote] = useState("");
-  const [confirming, setConfirming] = useState(false);
 
   const resolve = () =>
     act(async () => {
       if (!outcome) return;
       const res = await append({ t: "resolve", marketId, outcome, note });
-      if (!res.ok) setConfirming(false);
+      if (!res.ok) setOutcome(null);
       return res;
     });
 
   return (
-    <div className="card border-sun p-4">
-      <p className="eyebrow">You asked · yours to resolve</p>
+    <div className="rounded-[14px] border border-ink/70 bg-sun-tint p-4">
+      <p className="eyebrow text-sun-deep!">Yours to resolve · creator verdict</p>
       <p className="mt-1 text-sm text-soft">{t.resolveSub}</p>
-
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        {OPTIONS.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => {
-              setOutcome(opt.value);
-              setConfirming(false);
-            }}
-            aria-pressed={outcome === opt.value}
-            className={`btn h-12 text-sm ${
-              outcome === opt.value
-                ? opt.value === "yes"
-                  ? "btn-yes"
-                  : opt.value === "no"
-                    ? "btn-no"
-                    : "btn-ink"
-                : "btn-line"
-            }`}
-          >
-            {opt.label}
-          </button>
-        ))}
-      </div>
-
-      {outcome && (
-        <p className="mt-2 text-[13px] text-soft">
-          {OPTIONS.find((o) => o.value === outcome)?.hint ?? t.voidHint}
-        </p>
-      )}
 
       <textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="What settled it? This stays on the record."
+        placeholder="Add a verdict note (optional) — stays on the record."
         rows={2}
-        className="field mt-3"
+        className="field mt-3 bg-surface"
       />
 
-      {!confirming ? (
-        <button
-          type="button"
-          disabled={!outcome || pending}
-          onClick={() => setConfirming(true)}
-          className="btn btn-ink mt-3 h-12 w-full"
-        >
-          Resolve it
-        </button>
+      {!outcome ? (
+        <>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => setOutcome("yes")}
+              className="btn btn-yes h-12 text-sm font-bold"
+            >
+              Resolve YES
+            </button>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => setOutcome("no")}
+              className="btn btn-no h-12 text-sm font-bold"
+            >
+              Resolve NO
+            </button>
+          </div>
+          <div className="mt-2.5 text-center">
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => setOutcome("refunded")}
+              className="min-h-9 text-xs font-medium text-soft underline hover:text-ink disabled:opacity-40"
+            >
+              Can&apos;t decide fairly? Void &amp; refund all stamps
+            </button>
+          </div>
+        </>
       ) : (
-        <div className="mt-3 flex gap-2">
-          <button
-            type="button"
-            disabled={pending}
-            onClick={resolve}
-            className="btn btn-ink h-12 flex-1"
-          >
-            {pending ? "Resolving…" : `Confirm ${outcome === "refunded" ? "void" : outcome}`}
-          </button>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => setConfirming(false)}
-            className="btn btn-line px-4"
-          >
-            Back
-          </button>
+        <div className="mt-3 rounded-[10px] border border-line bg-surface p-3">
+          <p className="text-sm font-semibold text-ink">
+            {outcome === "refunded"
+              ? "Void this prediction?"
+              : `Confirm verdict: ${outcome.toUpperCase()}?`}
+          </p>
+          <p className="mt-0.5 text-xs text-soft">
+            {outcome === "yes"
+              ? "The YES side splits the whole pool."
+              : outcome === "no"
+                ? "The NO side splits the whole pool."
+                : t.voidHint}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              disabled={pending}
+              onClick={resolve}
+              className={`btn h-11 flex-1 text-sm font-bold ${
+                outcome === "yes" ? "btn-yes" : outcome === "no" ? "btn-no" : "btn-ink"
+              }`}
+            >
+              {pending
+                ? "Resolving…"
+                : outcome === "refunded"
+                  ? "Confirm void"
+                  : `Confirm ${outcome.toUpperCase()}`}
+            </button>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => setOutcome(null)}
+              className="btn btn-line h-11 px-4 text-sm"
+            >
+              Back
+            </button>
+          </div>
         </div>
       )}
 

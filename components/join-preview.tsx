@@ -23,20 +23,23 @@ export function JoinPreview({ code, sealed }: { code: string; sealed: string | n
   }, [code, sealed]);
   if (!preview) return null;
   return (
-    <>
-      <p className="display text-2xl font-bold">{preview.name}</p>
+    <div className="mt-2">
+      <p className="display text-[28px] font-semibold leading-tight text-ink">{preview.name}</p>
       {preview.questions.length > 0 && (
-        <ul className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
-          {preview.questions.map((q) => (
-            <li key={q} className="flex gap-2">
-              <span aria-hidden className="text-sun-deep">
-                ◆
-              </span>
-              <span className="font-semibold">{q}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="ticket-seam mt-3.5 pt-3.5">
+          <p className="eyebrow">Open calls waiting</p>
+          <ul className="mt-2 space-y-2 text-sm">
+            {preview.questions.map((q) => (
+              <li key={q} className="flex items-start gap-2">
+                <span aria-hidden className="mt-0.5 text-sun">
+                  ◆
+                </span>
+                <span className="display text-base font-medium leading-snug text-ink">{q}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-    </>
+    </div>
   );
 }

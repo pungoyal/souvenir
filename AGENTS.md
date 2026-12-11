@@ -140,8 +140,9 @@ hook manager): biome on staged files, tsc, full test suite.
   pool / stamp / points_; never _bet, wager, stake (as money), odds, payout,
   cash_. Code keeps `market/stake/settle*/amountC`. Don't half-rename either.
 - **The trip opens on Today.** Bottom tabs (`components/trip-nav.tsx`): Today
-  (`/t/[id]`), Calls (`/calls?tab=`), the interpreter, Money (`/bills`),
-  Group (`/members`). Today is `lib/today.ts` (`needsYou`, `myMoney`,
+  (`/t/[id]`), Calls (`/calls?tab=`), Money (`/bills`), Group (`/members`). The
+  interpreter launches from the persistent header pill (`components/trip-header.tsx`)
+  into a full-bleed outward mode (`/talk`) with no tab bar. Today is `lib/today.ts` (`needsYou`, `myMoney`,
   `standing`) plus `lib/trips` `tripClock`; its greeting is the destination's
   `Speaker.greeting`. There is no inbox tab: Activity (`/inbox`) is the full
   list and the only thing that moves the cursor. Colours are tokens in

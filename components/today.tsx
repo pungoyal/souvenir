@@ -19,9 +19,9 @@ import { Postmark } from "./postmark";
 import { seenMarkets } from "./seen";
 import { Starters, useStarters } from "./starters";
 import { useOpenTrip } from "./trip-store";
-import { Chevron } from "./ui";
+import { Chevron, PlayTriangle, tone } from "./ui";
 
-const CALLS_SHOWN = 3;
+const CALLS_SHOWN = 2;
 
 export interface Greeting {
   native: string;
@@ -68,118 +68,131 @@ export function Today({
   const drafts = useStarters(starterTrip, clock.phase === "before").slice(0, 3);
 
   const hello = `${greeting.roman ?? greeting.native}, ${firstName(me)}`;
-  const stamp = (top: string, className = "") => (
-    <Postmark
-      place={place}
-      year={year}
-      top={top}
-      bottom={month ?? undefined}
-      className={className}
-    />
-  );
+  const postmarkTop =
+    clock.phase === "before"
+      ? "Soon"
+      : clock.phase === "after"
+        ? "Home"
+        : clock.day !== null
+          ? `Day ${clock.day}`
+          : "Trip";
+  const primaryMoney = money[0] ?? null;
 
   return (
-    <div className="flex flex-col gap-6">
-      {clock.phase === "before" && clock.toGo !== null ? (
-        <section className="flex flex-col gap-4 rounded-3xl bg-sun p-5 text-on-sun">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <p className="font-semibold">
-                {greeting.roman && <span lang={greeting.lang}>{greeting.native} · </span>}
-                {hello}
-              </p>
-              <p className="display flex items-baseline gap-2.5 font-bold">
-                <span className="text-[64px] leading-none">{clock.toGo}</span>
-                <span className="text-[22px] font-semibold">
-                  {clock.toGo === 1 ? "day to go" : "days to go"}
-                </span>
-              </p>
-            </div>
-            {stamp("Soon")}
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center">
-              {roster.slice(0, 5).map((m, i) => (
-                <span key={m.id} className={`rounded-full ring-2 ring-sun ${i > 0 ? "-ml-2" : ""}`}>
-                  <Avatar member={m} size={36} />
-                </span>
-              ))}
-              <span className="ml-2.5 font-semibold">{roster.length} in</span>
-            </div>
-            {canInvite && (
-              <Link
-                href={`${routes.members(tripId)}#invite`}
-                className="btn shrink-0 bg-on-sun px-4 text-white"
-              >
-                Invite more
-              </Link>
-            )}
-          </div>
-        </section>
-      ) : (
-        <section className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
+    <div className="flex flex-col gap-5">
+      {/* Compact Hero Keepsake Card */}
+      <section className="relative overflow-hidden rounded-[14px] border border-sun/35 bg-sun-tint p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             {greeting.roman && (
-              <p lang={greeting.lang} className="text-lg font-semibold text-sun-deep">
+              <p lang={greeting.lang} className="text-sm font-semibold text-sun-deep">
                 {greeting.native}
               </p>
             )}
-            <h1 className="display break-words text-[28px] font-bold leading-tight">{hello}</h1>
+            <h1 className="display mt-0.5 break-words text-[28px] font-semibold leading-tight text-ink">
+              {hello}
+            </h1>
+            {clock.phase === "before" && clock.toGo !== null && (
+              <p className="mt-1.5 flex items-baseline gap-2">
+                <span className="display text-[38px] font-semibold leading-none text-ink">
+                  {clock.toGo}
+                </span>
+                <span className="eyebrow text-sun-deep!">
+                  {clock.toGo === 1 ? "day to go" : "days to go"}
+                </span>
+              </p>
+            )}
             {clock.phase === "undated" && canInvite && (
               <Link
                 href={routes.settings(tripId)}
-                className="flex min-h-11 items-center text-sm text-soft underline"
+                className="mt-1 inline-flex min-h-8 items-center text-xs font-semibold text-sun-deep underline"
               >
-                Add the trip's dates
+                Add the trip&apos;s dates →
               </Link>
             )}
           </div>
-          {stamp(
-            clock.phase === "after" ? "Home" : clock.day !== null ? `Day ${clock.day}` : "",
-            "text-sun-deep",
+          <Postmark
+            place={place}
+            year={year}
+            top={postmarkTop}
+            bottom={month ?? undefined}
+            size={76}
+            className="text-sun-deep"
+          />
+        </div>
+
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-sun/20 pt-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex shrink-0 -space-x-2">
+              {roster.slice(0, 6).map((m) => (
+                <span key={m.id} className="rounded-full ring-2 ring-sun-tint">
+                  <Avatar member={m} size={26} />
+                </span>
+              ))}
+            </div>
+            <span className="eyebrow truncate text-sun-deep!">
+              {roster.length} in · sealed on phones
+            </span>
+          </div>
+          {clock.phase === "before" && canInvite && (
+            <Link
+              href={`${routes.members(tripId)}#invite`}
+              className="btn btn-ink min-h-9 shrink-0 px-3 text-xs"
+            >
+              Invite
+            </Link>
           )}
-        </section>
-      )}
+        </div>
+      </section>
 
       {clock.phase === "after" && (
         <Link
           href={routes.recap(tripId)}
-          className="flex items-center justify-between gap-3 rounded-3xl bg-night p-5 text-white"
+          className="flex items-center justify-between gap-3 rounded-[14px] border border-sun/40 bg-night p-4 text-night-ink"
         >
           <span>
-            <span className="display block text-xl font-bold">{t.recapTitle}</span>
-            <span className="mt-0.5 block text-sm text-night-soft">
+            <span className="eyebrow block text-sun!">Season recap</span>
+            <span className="display mt-0.5 block text-2xl font-semibold">{t.recapTitle}</span>
+            <span className="mt-0.5 block text-xs text-night-soft">
               The whole trip, summed up and ready for the group chat.
             </span>
           </span>
-          <Chevron />
+          <span className="text-sun">
+            <Chevron />
+          </span>
         </Link>
       )}
 
+      {/* Focused Triage Queue */}
       <section className="flex flex-col gap-2.5">
-        <div className="flex items-center gap-2">
-          {count > 0 && (
-            <span className="mono rounded-[10px] bg-ink px-2.5 py-0.5 text-[13px] font-bold text-paper">
-              {count}
-            </span>
-          )}
-          <h2 className="display text-xl font-bold">Needs you</h2>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="display text-[22px] font-semibold">Needs you</h2>
+            {count > 0 && (
+              <span className="mono inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1.5 text-[11px] font-bold text-paper">
+                {count}
+              </span>
+            )}
+          </div>
+          {count > 0 && <span className="eyebrow">Live queue</span>}
         </div>
 
-        {count + money.length === 0 && (
-          <p className="card px-4 py-5 text-sm text-soft">
-            Nothing's waiting on you. Ask the group something, or go and enjoy the trip.
+        {count === 0 && (
+          <p className="card px-4 py-4 text-sm text-soft">
+            Nothing&apos;s waiting on you. Ask the group something, or enjoy the trip.
           </p>
         )}
 
-        {mentions.map((n) => n.kind === "mention" && <Mention key={n.commentId} need={n} />)}
-
         {calls
           .slice(0, CALLS_SHOWN)
-          .map((n) => n.kind === "call" && <MarketCard key={n.view.market.id} view={n.view} />)}
+          .map(
+            (n) => n.kind === "call" && <MarketCard key={n.view.market.id} view={n.view} compact />,
+          )}
+
         {calls.length > CALLS_SHOWN && (
-          <Link href={routes.calls(tripId)} className="btn btn-line text-sm">
-            {calls.length - CALLS_SHOWN} more waiting in Calls
+          <Link href={routes.calls(tripId)} className="btn btn-line h-10 text-xs">
+            {calls.length - CALLS_SHOWN} more open{" "}
+            {calls.length - CALLS_SHOWN === 1 ? "call" : "calls"} in Calls →
           </Link>
         )}
 
@@ -189,90 +202,118 @@ export function Today({
               <Link
                 key={n.view.market.id}
                 href={`${routes.market(tripId, n.view.market.id)}#resolve`}
-                className="card flex items-center justify-between gap-3 p-4"
+                className="card flex items-center justify-between gap-3 px-4 py-3 hover:border-sun"
               >
                 <span className="min-w-0">
-                  <span className="eyebrow block">Yours to resolve</span>
-                  <span className="display mt-1 block break-words text-lg font-semibold leading-tight">
+                  <span className="eyebrow block text-sun-deep!">
+                    Yours to resolve · {fmtPies(n.view.yesPoolC + n.view.noPoolC)}{" "}
+                    {stampsWord(n.view.yesPoolC + n.view.noPoolC)}
+                  </span>
+                  <span className="display mt-0.5 block break-words text-lg font-semibold leading-snug">
                     {n.view.market.question}
                   </span>
-                  <span className="mt-1 block text-[13px] text-soft">
-                    {fmtPies(n.view.yesPoolC + n.view.noPoolC)}{" "}
-                    {stampsWord(n.view.yesPoolC + n.view.noPoolC)} riding on your verdict
-                  </span>
                 </span>
-                <Chevron />
+                <span className="text-soft">
+                  <Chevron />
+                </span>
               </Link>
             ),
         )}
 
-        {money.map((m) => (
-          <Link
-            key={m.currency}
-            href={routes.bills(tripId)}
-            className="flex items-center justify-between gap-3 rounded-[20px] bg-night p-4 text-white"
-          >
-            <span>
-              <span className="block text-[13px] text-night-soft">
-                {m.netC > 0 ? "You're owed" : "You owe"}
-              </span>
-              <span className="display block text-[28px] font-bold leading-tight">
-                {fmtMoney(m.currency, Math.abs(m.netC))}
-              </span>
-            </span>
-            <span className="btn btn-sun shrink-0 px-4">Settle up</span>
-          </Link>
-        ))}
+        {mentions.map((n) => n.kind === "mention" && <Mention key={n.commentId} need={n} />)}
       </section>
 
-      {count + money.length === 0 && <AskBox tripId={tripId} placeholder={t.questionPlaceholder} />}
-
-      {news.unreadCount > 0 && (
-        <section className="flex flex-col gap-2.5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="display text-xl font-bold">Since you looked</h2>
+      {/* Two-Column Glance Strip: Strict visual separation between Stamps and Real Money */}
+      {(score || primaryMoney || clock.phase === "before") && (
+        <section className="grid grid-cols-2 gap-2.5">
+          {score ? (
             <Link
-              href={routes.inbox(tripId)}
-              className="-my-2 flex min-h-11 items-center text-sm font-semibold underline"
+              href={routes.members(tripId)}
+              className="card flex flex-col justify-between p-3.5 hover:border-ink/40"
             >
-              See all {news.unreadCount}
+              <span className="eyebrow">Stamps standing</span>
+              <span
+                className={`mono mt-1.5 text-xl font-bold leading-tight ${
+                  score.profitC > 0
+                    ? "text-yes-deep"
+                    : score.profitC < 0
+                      ? "text-no-deep"
+                      : "text-ink"
+                }`}
+              >
+                {score.profitC === 0
+                  ? "Level"
+                  : `${fmtPies(score.profitC, { sign: true })} ${stampsWord(score.profitC)}`}
+              </span>
+              <span className="mt-1 truncate text-xs text-soft">
+                {score.profitC === score.leadC
+                  ? "Leading the table"
+                  : `${listNames(score.leaders.map(firstName))} leads (${fmtPies(score.leadC, { sign: true })})`}
+              </span>
             </Link>
-          </div>
-          {fresh.length > 0 && <InboxRows items={fresh} plain />}
+          ) : (
+            <Link
+              href={routes.calls(tripId)}
+              className="card flex flex-col justify-between p-3.5 hover:border-ink/40"
+            >
+              <span className="eyebrow">Stamps</span>
+              <span className="display mt-1.5 text-lg font-semibold leading-tight">
+                No verdicts yet
+              </span>
+              <span className="mt-1 text-xs text-soft">Make the first call →</span>
+            </Link>
+          )}
+
+          <Link
+            href={routes.bills(tripId)}
+            className="flex flex-col justify-between rounded-[14px] border border-line border-t-2 border-t-up bg-ledger p-3.5 hover:border-up/60"
+          >
+            <span className="eyebrow">Money ledger</span>
+            {primaryMoney ? (
+              <>
+                <span
+                  className={`mono mt-1.5 text-xl font-bold leading-tight ${tone(primaryMoney.netC)}`}
+                >
+                  {primaryMoney.netC > 0 ? "Owed " : "Owe "}
+                  {fmtMoney(primaryMoney.currency, Math.abs(primaryMoney.netC))}
+                </span>
+                <span className="mt-1 truncate text-xs text-soft">
+                  {money.length > 1
+                    ? `+ ${fmtMoney(money[1].currency, Math.abs(money[1].netC))} · `
+                    : ""}
+                  <span className="font-semibold text-up">Settle →</span>
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="mono mt-1.5 text-xl font-bold leading-tight text-up">Square</span>
+                <span className="mt-1 truncate text-xs text-soft">Log a bill →</span>
+              </>
+            )}
+          </Link>
         </section>
       )}
 
-      {score && (
-        <Link
-          href={routes.members(tripId)}
-          className="card flex items-center justify-between gap-3 px-4 py-3.5"
-        >
-          <span className="min-w-0">
-            <span className="block font-semibold">
-              {score.profitC === 0
-                ? "You're level on stamps"
-                : `You're ${score.profitC > 0 ? "up" : "down"} ${fmtPies(Math.abs(score.profitC))} ${stampsWord(score.profitC)}`}
-            </span>
-            <span className="block text-[13px] text-soft">
-              {score.profitC === score.leadC
-                ? "Nobody is ahead of you."
-                : `${listNames(score.leaders.map(firstName))} ${score.leaders.length === 1 ? "leads" : "lead"} at ${fmtPies(score.leadC, { sign: true })}.`}
-            </span>
-          </span>
-          <Chevron />
-        </Link>
-      )}
+      {count === 0 && <AskBox tripId={tripId} placeholder={t.questionPlaceholder} />}
 
       {talkLabel && kept.length > 0 && clock.phase !== "after" && (
-        <section className="flex flex-col gap-2.5">
-          <h2 className="display text-xl font-bold">Say it again</h2>
+        <section className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="eyebrow">Say it again</h2>
+            <Link href={routes.talk(tripId)} className="eyebrow text-sun-deep! hover:underline">
+              Open {talkLabel} →
+            </Link>
+          </div>
           <div className="flex flex-wrap gap-2">
             {kept.map((p) => (
               <Link
                 key={p.id}
                 href={`${routes.talk(tripId)}#kept`}
-                className="btn btn-line max-w-full rounded-full px-4 text-sm"
+                className="inline-flex min-h-10 max-w-full items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-xs font-semibold text-ink hover:bg-well"
               >
+                <span className="text-no">
+                  <PlayTriangle size={9} />
+                </span>
                 <span className="truncate">{p.side === "us" ? p.heard : p.slug}</span>
               </Link>
             ))}
@@ -280,27 +321,29 @@ export function Today({
         </section>
       )}
 
+      {news.unreadCount > 0 && (
+        <section className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="display text-xl font-semibold">Since you looked</h2>
+            <Link
+              href={routes.inbox(tripId)}
+              className="flex min-h-9 items-center text-xs font-semibold text-link hover:underline"
+            >
+              See all {news.unreadCount} →
+            </Link>
+          </div>
+          {fresh.length > 0 && <InboxRows items={fresh} plain />}
+        </section>
+      )}
+
       {drafts.length > 0 && (
         <section className="flex flex-col gap-1">
-          <h2 className="display text-xl font-bold">
+          <h2 className="display text-xl font-semibold">
             {clock.phase === "before" ? "Ask before you leave" : t.startersHeading}
           </h2>
           <p className="text-sm text-soft">{t.startersSub}</p>
           <Starters tripId={tripId} drafts={drafts} />
         </section>
-      )}
-
-      {clock.phase === "before" && money.length === 0 && (
-        <Link
-          href={routes.bills(tripId)}
-          className="card flex items-center justify-between gap-3 px-4 py-3.5"
-        >
-          <span>
-            <span className="block font-semibold">Already paid for something?</span>
-            <span className="block text-[13px] text-soft">Log it now, settle up whenever.</span>
-          </span>
-          <Chevron />
-        </Link>
       )}
     </div>
   );
@@ -310,22 +353,21 @@ function Mention({ need }: { need: Extract<Need, { kind: "mention" }> }) {
   const { tripId } = useOpenTrip();
   const href = need.market ? `${routes.market(tripId, need.market.id)}#talk` : routes.bills(tripId);
   return (
-    <article className="card flex flex-col gap-3 p-4">
-      <div className="flex items-start gap-3">
-        <Avatar member={need.actor} size={36} />
-        <div className="min-w-0">
-          <p className="text-[13px] text-soft">
-            {need.actor.name} tagged you{need.bill ? " on a bill" : ""}
-          </p>
-          <p className="mt-0.5 break-words font-semibold">“{need.body}”</p>
-          <p className="mt-0.5 truncate text-[13px] text-soft">
-            {need.market?.question ?? need.bill?.label}
-          </p>
+    <article className="card flex flex-col gap-2 px-4 py-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <Avatar member={need.actor} size={24} />
+          <span className="truncate text-xs text-soft">
+            <span className="font-semibold text-ink">{need.actor.name}</span> tagged you
+            {need.bill ? " on a bill" : ""}
+          </span>
         </div>
+        <Link href={href} className="shrink-0 text-xs font-semibold text-no-deep hover:underline">
+          Reply →
+        </Link>
       </div>
-      <Link href={href} className="btn btn-ink">
-        Reply
-      </Link>
+      <p className="display break-words text-[17px] italic leading-snug text-ink">“{need.body}”</p>
+      <p className="truncate text-xs text-soft">{need.market?.question ?? need.bill?.label}</p>
     </article>
   );
 }

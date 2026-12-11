@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { Pies } from "@/components/pies";
+import { Postmark } from "@/components/postmark";
 import { cardOf } from "@/lib/data";
 import { fmtDate } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -33,79 +34,122 @@ export default async function CardPage({ params }: { params: Promise<{ marketId:
   const there = DESTINATIONS[card.trip.destination];
   const settled = card.verdict === "yes" || card.verdict === "no";
   const poolC = [...card.winners, ...card.losers].reduce((s, l) => s + Math.abs(l.profitC), 0);
+  const year = String(card.at.getFullYear());
 
   return (
-    <div className="mx-auto max-w-md">
-      <div className="card overflow-hidden">
-        <div className="bg-night px-5 py-4 text-[#ffffff]">
-          <p className="text-xs uppercase tracking-wider text-white/60">
-            {there?.flag} {card.tripName} · {fmtDate(card.at)}
-          </p>
-          <p className="display mt-1 text-3xl font-bold leading-tight">{card.question}</p>
-        </div>
-        <div className="px-5 py-4">
-          <p className="display text-xl font-bold">
-            {card.verdict === "refunded" && "Voided — everyone got their stamps back"}
-            {settled && (
-              <>
-                Resolved{" "}
-                <span className={card.verdict === "yes" ? "text-yes-deep" : "text-no-deep"}>
-                  {card.verdict.toUpperCase()}
-                </span>
-              </>
-            )}
-          </p>
-          {settled && (
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <div>
-                <p className="eyebrow">Called it</p>
-                <ul className="mt-1 space-y-1 text-sm">
-                  {card.winners.map((w) => (
-                    <li key={w.name} className="flex justify-between">
-                      <span className="font-semibold">{w.name}</span>
-                      <span className="mono text-up">
-                        <Pies c={w.profitC} sign />
-                      </span>
-                    </li>
-                  ))}
-                  {card.winners.length === 0 && <li className="text-soft">nobody</li>}
-                </ul>
-              </div>
-              <div>
-                <p className="eyebrow">Missed it</p>
-                <ul className="mt-1 space-y-1 text-sm">
-                  {card.losers.map((l) => (
-                    <li key={l.name} className="flex justify-between">
-                      <span className="font-semibold">{l.name}</span>
-                      <span className="mono text-no-deep">
-                        <Pies c={l.profitC} sign />
-                      </span>
-                    </li>
-                  ))}
-                  {card.losers.length === 0 && <li className="text-soft">nobody</li>}
-                </ul>
-              </div>
-            </div>
-          )}
-          {poolC > 0 && (
-            <p className="mono mt-3 text-xs text-soft">
-              <Pies c={poolC} /> changed hands · stamps are play money, always
+    <div className="mx-auto max-w-md py-2">
+      {/* Collectible Night-Market Boarding-Pass Verdict Card */}
+      <article className="relative overflow-hidden rounded-[18px] border border-sun/40 bg-night text-night-ink shadow-xl">
+        <div className="p-5 pb-6">
+          <div className="flex items-start justify-between gap-3">
+            <p className="eyebrow text-sun!">
+              {there?.flag} {card.tripName} · {fmtDate(card.at)}
             </p>
-          )}
+            <Postmark
+              place={there?.place ?? card.trip.destination}
+              year={year}
+              top="Stamped"
+              size={64}
+              className="text-sun/80"
+            />
+          </div>
+          <h1 className="display mt-2 break-words text-[30px] font-semibold leading-[1.12]">
+            {card.question}
+          </h1>
         </div>
-      </div>
 
-      <div className="mt-6 flex items-center gap-3 rounded-lg border border-line bg-surface p-4">
-        <Logo size={40} className="rounded-xl" />
-        <div className="min-w-0 flex-1 text-sm">
-          <p className="font-semibold">Souvenir — the app for the trip that actually happens.</p>
-          <p className="text-xs text-soft">
-            Call who shows up, who's late, who pays. Free, no money, ever.
+        {/* Perforated ticket seam with stamped verdict seal */}
+        <div className="relative flex items-center justify-end px-5 py-2">
+          <div
+            aria-hidden
+            className="absolute inset-x-0 border-t border-dashed border-night-line"
+          />
+          <span
+            aria-hidden
+            className="absolute -left-2.5 h-5 w-5 rounded-full border border-sun/40 bg-paper"
+          />
+          <span
+            aria-hidden
+            className="absolute -right-2.5 h-5 w-5 rounded-full border border-sun/40 bg-paper"
+          />
+          <span
+            className={`mono relative z-10 inline-flex -rotate-6 items-center gap-1.5 rounded border-2 bg-night px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] ${
+              card.verdict === "yes"
+                ? "border-night-yes text-night-yes-soft"
+                : card.verdict === "no"
+                  ? "border-night-no text-night-no-soft"
+                  : "border-sun text-sun"
+            }`}
+          >
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />
+            {card.verdict === "refunded" ? "Voided" : `Resolved ${card.verdict}`}
+          </span>
+        </div>
+
+        {/* Two-column tabular receipt */}
+        <div className="px-5 pb-5 pt-3">
+          {card.verdict === "refunded" ? (
+            <p className="text-sm text-night-soft">Voided — everyone got their stamps back.</p>
+          ) : (
+            settled && (
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="eyebrow text-night-soft!">Called it</p>
+                  <ul className="mt-2 space-y-1.5 text-sm">
+                    {card.winners.map((w) => (
+                      <li key={w.name} className="flex items-center justify-between gap-2">
+                        <span className="truncate font-semibold">{w.name}</span>
+                        <span className="mono shrink-0 font-bold text-night-up">
+                          <Pies c={w.profitC} sign />
+                        </span>
+                      </li>
+                    ))}
+                    {card.winners.length === 0 && <li className="text-night-soft">nobody</li>}
+                  </ul>
+                </div>
+                <div className="border-l border-night-line pl-4">
+                  <p className="eyebrow text-night-soft!">Missed it</p>
+                  <ul className="mt-2 space-y-1.5 text-sm">
+                    {card.losers.map((l) => (
+                      <li key={l.name} className="flex items-center justify-between gap-2">
+                        <span className="truncate font-semibold text-night-ink/80">{l.name}</span>
+                        <span className="mono shrink-0 font-bold text-night-no">
+                          <Pies c={l.profitC} sign />
+                        </span>
+                      </li>
+                    ))}
+                    {card.losers.length === 0 && <li className="text-night-soft">nobody</li>}
+                  </ul>
+                </div>
+              </div>
+            )
+          )}
+
+          <p className="mono mt-5 border-t border-night-line pt-3 text-center text-[11px] text-night-soft">
+            {poolC > 0 ? (
+              <>
+                <Pies c={poolC} /> changed hands ·{" "}
+              </>
+            ) : null}
+            Souvenir · stamps are never money
+          </p>
+        </div>
+      </article>
+
+      {/* Clean Viral Loop CTA */}
+      <div className="card mt-5 flex items-center gap-3 p-4">
+        <Logo size={38} className="shrink-0 rounded-xl" />
+        <div className="min-w-0 flex-1">
+          <p className="display text-base font-semibold leading-tight">
+            Souvenir — the trip that actually happens.
+          </p>
+          <p className="mt-0.5 text-xs text-soft">
+            Call who shows up, who&apos;s late, who pays. Free, play-money stamps only.
           </p>
         </div>
         <Link
           href={me ? routes.trips : routes.home}
-          className="btn btn-ink shrink-0 px-3 py-2 text-sm"
+          className="btn btn-ink min-h-10 shrink-0 px-3.5 text-xs"
         >
           {me ? "Your trips" : "Start yours"}
         </Link>
