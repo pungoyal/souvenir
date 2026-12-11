@@ -7,12 +7,12 @@ import { useEffect } from "react";
 import { sendReport } from "@/components/error-reporter";
 import { routes } from "@/lib/routes";
 
-const paper = "#f6f2e9";
-const surface = "#fffdf8";
-const ink = "#1b1815";
-const soft = "#665e53";
-const line = "#e0d8c8";
-const felt = "#1b1815";
+const paper = "#eff2f7";
+const surface = "#ffffff";
+const ink = "#0d1321";
+const soft = "#5a657b";
+const line = "#d6dde9";
+const felt = "#0d1321";
 
 export default function GlobalError({
   error,

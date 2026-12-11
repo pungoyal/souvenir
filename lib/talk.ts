@@ -76,6 +76,9 @@ const EN_GB: Speaker = { ...EN, tag: "en-GB" };
 /** What the group speaks among themselves. */
 export const HOME: Record<string, Speaker> = { en: EN, hi: HI, "en-us": EN_US, "en-gb": EN_GB };
 
+/** Visual lighting preset for a destination's boarding pass. */
+export type Atmosphere = "desert" | "tropical" | "twilight" | "alpine" | "coastal";
+
 export type Destination = Omit<Pair, "us"> & {
   /** Two-letter country code, what a trip stores. */
   code: string;
@@ -83,6 +86,8 @@ export type Destination = Omit<Pair, "us"> & {
   flag: string;
   /** IANA zone the trip's days run on; multi-zone countries get the visitors' (Bali, not Jakarta). */
   tz: string;
+  /** Lighting palette for the trip's boarding-pass card. */
+  atmosphere: Atmosphere;
 };
 
 const dest = (
@@ -91,12 +96,13 @@ const dest = (
   place: string,
   currency: string,
   tz: string,
+  atmosphere: Atmosphere,
   them: Speaker,
-): Destination => ({ code, flag, place, currency, tz, them });
+): Destination => ({ code, flag, place, currency, tz, atmosphere, them });
 
 /** Picker order: how often an Indian friend group goes. Currency must be in lib/split.ts. */
 export const DESTINATIONS: Record<string, Destination> = {
-  TH: dest("TH", "🇹🇭", "Thailand", "thb", "Asia/Bangkok", {
+  TH: dest("TH", "🇹🇭", "Thailand", "thb", "Asia/Bangkok", "tropical", {
     code: "th",
     tag: "th-TH",
     language: "Thai",
@@ -120,7 +126,7 @@ export const DESTINATIONS: Record<string, Destination> = {
       },
     },
   }),
-  AE: dest("AE", "🇦🇪", "Dubai & the UAE", "aed", "Asia/Dubai", {
+  AE: dest("AE", "🇦🇪", "Dubai & the UAE", "aed", "Asia/Dubai", "desert", {
     code: "ar",
     tag: "ar-AE",
     language: "Arabic",
@@ -130,7 +136,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Arabic",
     voice: "male",
   }),
-  VN: dest("VN", "🇻🇳", "Vietnam", "vnd", "Asia/Ho_Chi_Minh", {
+  VN: dest("VN", "🇻🇳", "Vietnam", "vnd", "Asia/Ho_Chi_Minh", "tropical", {
     code: "vi",
     tag: "vi-VN",
     language: "Vietnamese",
@@ -139,7 +145,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Latin",
     voice: "female",
   }),
-  ID: dest("ID", "🇮🇩", "Bali & Indonesia", "idr", "Asia/Makassar", {
+  ID: dest("ID", "🇮🇩", "Bali & Indonesia", "idr", "Asia/Makassar", "tropical", {
     code: "id",
     tag: "id-ID",
     language: "Indonesian",
@@ -148,7 +154,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Latin",
     voice: "female",
   }),
-  MY: dest("MY", "🇲🇾", "Malaysia", "myr", "Asia/Kuala_Lumpur", {
+  MY: dest("MY", "🇲🇾", "Malaysia", "myr", "Asia/Kuala_Lumpur", "tropical", {
     code: "ms",
     tag: "ms-MY",
     language: "Malay",
@@ -157,7 +163,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Latin",
     voice: "female",
   }),
-  LK: dest("LK", "🇱🇰", "Sri Lanka", "lkr", "Asia/Colombo", {
+  LK: dest("LK", "🇱🇰", "Sri Lanka", "lkr", "Asia/Colombo", "tropical", {
     code: "si",
     tag: "si-LK",
     language: "Sinhala",
@@ -167,8 +173,8 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Sinhala",
     voice: "female",
   }),
-  SG: dest("SG", "🇸🇬", "Singapore", "sgd", "Asia/Singapore", EN),
-  JP: dest("JP", "🇯🇵", "Japan", "jpy", "Asia/Tokyo", {
+  SG: dest("SG", "🇸🇬", "Singapore", "sgd", "Asia/Singapore", "twilight", EN),
+  JP: dest("JP", "🇯🇵", "Japan", "jpy", "Asia/Tokyo", "twilight", {
     code: "ja",
     tag: "ja-JP",
     language: "Japanese",
@@ -178,7 +184,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Han",
     voice: "female",
   }),
-  NP: dest("NP", "🇳🇵", "Nepal", "npr", "Asia/Kathmandu", {
+  NP: dest("NP", "🇳🇵", "Nepal", "npr", "Asia/Kathmandu", "alpine", {
     code: "ne",
     tag: "ne-NP",
     language: "Nepali",
@@ -188,7 +194,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Devanagari",
     voice: "female",
   }),
-  GE: dest("GE", "🇬🇪", "Georgia", "gel", "Asia/Tbilisi", {
+  GE: dest("GE", "🇬🇪", "Georgia", "gel", "Asia/Tbilisi", "alpine", {
     code: "ka",
     tag: "ka-GE",
     language: "Georgian",
@@ -198,7 +204,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Georgian",
     voice: "female",
   }),
-  KZ: dest("KZ", "🇰🇿", "Kazakhstan", "kzt", "Asia/Almaty", {
+  KZ: dest("KZ", "🇰🇿", "Kazakhstan", "kzt", "Asia/Almaty", "alpine", {
     code: "ru",
     tag: "ru-RU",
     language: "Russian",
@@ -208,7 +214,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Cyrillic",
     voice: "female",
   }),
-  PH: dest("PH", "🇵🇭", "Philippines", "php", "Asia/Manila", {
+  PH: dest("PH", "🇵🇭", "Philippines", "php", "Asia/Manila", "tropical", {
     code: "fil",
     tag: "fil-PH",
     language: "Filipino",
@@ -217,8 +223,8 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Latin",
     voice: "female",
   }),
-  MV: dest("MV", "🇲🇻", "Maldives", "mvr", "Indian/Maldives", EN_GB),
-  KH: dest("KH", "🇰🇭", "Cambodia", "khr", "Asia/Phnom_Penh", {
+  MV: dest("MV", "🇲🇻", "Maldives", "mvr", "Indian/Maldives", "coastal", EN_GB),
+  KH: dest("KH", "🇰🇭", "Cambodia", "khr", "Asia/Phnom_Penh", "tropical", {
     code: "km",
     tag: "km-KH",
     language: "Khmer",
@@ -228,7 +234,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Khmer",
     voice: "female",
   }),
-  LA: dest("LA", "🇱🇦", "Laos", "lak", "Asia/Vientiane", {
+  LA: dest("LA", "🇱🇦", "Laos", "lak", "Asia/Vientiane", "tropical", {
     code: "lo",
     tag: "lo-LA",
     language: "Lao",
@@ -238,9 +244,9 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Lao",
     voice: "female",
   }),
-  GB: dest("GB", "🇬🇧", "United Kingdom", "gbp", "Europe/London", EN_GB),
-  US: dest("US", "🇺🇸", "United States", "usd", "America/New_York", EN_US),
-  FR: dest("FR", "🇫🇷", "France", "eur", "Europe/Paris", {
+  GB: dest("GB", "🇬🇧", "United Kingdom", "gbp", "Europe/London", "twilight", EN_GB),
+  US: dest("US", "🇺🇸", "United States", "usd", "America/New_York", "twilight", EN_US),
+  FR: dest("FR", "🇫🇷", "France", "eur", "Europe/Paris", "coastal", {
     code: "fr",
     tag: "fr-FR",
     language: "French",
@@ -249,7 +255,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Latin",
     voice: "female",
   }),
-  IT: dest("IT", "🇮🇹", "Italy", "eur", "Europe/Rome", {
+  IT: dest("IT", "🇮🇹", "Italy", "eur", "Europe/Rome", "coastal", {
     code: "it",
     tag: "it-IT",
     language: "Italian",
@@ -258,7 +264,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Latin",
     voice: "female",
   }),
-  ES: dest("ES", "🇪🇸", "Spain", "eur", "Europe/Madrid", {
+  ES: dest("ES", "🇪🇸", "Spain", "eur", "Europe/Madrid", "coastal", {
     code: "es",
     tag: "es-ES",
     language: "Spanish",
@@ -267,7 +273,7 @@ export const DESTINATIONS: Record<string, Destination> = {
     script: "Latin",
     voice: "female",
   }),
-  IN: dest("IN", "🇮🇳", "India", "inr", "Asia/Kolkata", HI),
+  IN: dest("IN", "🇮🇳", "India", "inr", "Asia/Kolkata", "tropical", HI),
 };
 
 /** The destinations in picker order. */
@@ -296,7 +302,7 @@ export function resolvePair(language: string, country: string): Pair {
   if (us.code === there.them.code) {
     throw new PairError(`The group already speaks ${us.language}; nothing to interpret.`);
   }
-  const { code: _code, flag: _flag, ...pair } = there;
+  const { code: _code, flag: _flag, atmosphere: _atmo, ...pair } = there;
   return { us, ...pair };
 }
 
@@ -308,7 +314,7 @@ export function pairFor(trip: { homeLanguage: string; destination: string }): Pa
     throw new PairError(`Trip has an unknown pair: ${trip.homeLanguage} → ${trip.destination}`);
   }
   if (us.code === there.them.code) return null;
-  const { code: _code, flag: _flag, ...pair } = there;
+  const { code: _code, flag: _flag, atmosphere: _atmo, ...pair } = there;
   return { us, ...pair };
 }
 

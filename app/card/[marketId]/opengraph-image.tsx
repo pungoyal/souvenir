@@ -14,9 +14,9 @@ export default async function Image({ params }: { params: Promise<{ marketId: st
   const settled = card && (card.verdict === "yes" || card.verdict === "no");
   const verdict = !card ? "" : card.verdict === "refunded" ? "VOIDED" : card.verdict.toUpperCase();
   const stampColor =
-    card?.verdict === "yes" ? "#4d8bff" : card?.verdict === "no" ? "#ff5c35" : "#ffb627";
+    card?.verdict === "yes" ? "#3b82f6" : card?.verdict === "no" ? "#f97316" : "#fbbf24";
   const stampText =
-    card?.verdict === "yes" ? "#a2c4ff" : card?.verdict === "no" ? "#ffa68f" : "#ffb627";
+    card?.verdict === "yes" ? "#93c5fd" : card?.verdict === "no" ? "#fdba74" : "#fbbf24";
   const names = (list: { name: string; profitC: number }[]) =>
     list
       .slice(0, 4)
@@ -29,7 +29,7 @@ export default async function Image({ params }: { params: Promise<{ marketId: st
         width: "100%",
         height: "100%",
         display: "flex",
-        background: "#0e1015",
+        background: "#07090e",
         padding: 36,
         fontFamily: "sans-serif",
       }}
@@ -41,10 +41,10 @@ export default async function Image({ params }: { params: Promise<{ marketId: st
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#171a22",
-          border: "2px solid rgba(255, 182, 39, 0.42)",
+          background: "#10141e",
+          border: "2px solid rgba(255, 255, 255, 0.14)",
           borderRadius: 28,
-          color: "#f5f2eb",
+          color: "#f3f5f9",
           padding: 48,
         }}
       >
@@ -56,7 +56,7 @@ export default async function Image({ params }: { params: Promise<{ marketId: st
             width: "100%",
           }}
         >
-          <div style={{ display: "flex", fontSize: 24, color: "#ffb627", letterSpacing: 3 }}>
+          <div style={{ display: "flex", fontSize: 24, color: "#fbbf24", letterSpacing: 3 }}>
             {card ? card.tripName.toUpperCase() : "SOUVENIR"}
           </div>
           {verdict && (
@@ -93,21 +93,21 @@ export default async function Image({ params }: { params: Promise<{ marketId: st
             display: "flex",
             flexDirection: "column",
             gap: 12,
-            borderTop: "2px dashed #2b3140",
+            borderTop: "2px dashed #232b3d",
             paddingTop: 24,
           }}
         >
           {card && settled && card.winners.length > 0 && (
-            <div style={{ display: "flex", fontSize: 26, color: "#34d399", fontWeight: 700 }}>
+            <div style={{ display: "flex", fontSize: 26, color: "#10b981", fontWeight: 700 }}>
               CALLED IT · {names(card.winners)}
             </div>
           )}
           {card && settled && card.losers.length > 0 && (
-            <div style={{ display: "flex", fontSize: 24, color: "#ffa68f" }}>
+            <div style={{ display: "flex", fontSize: 24, color: "#fdba74" }}>
               MISSED IT · {names(card.losers)}
             </div>
           )}
-          <div style={{ display: "flex", fontSize: 20, color: "#9b9ca8", marginTop: 4 }}>
+          <div style={{ display: "flex", fontSize: 20, color: "#96a0b5", marginTop: 4 }}>
             SOUVENIR · THE APP FOR THE TRIP THAT ACTUALLY HAPPENS · STAMPS ARE NEVER MONEY
           </div>
         </div>

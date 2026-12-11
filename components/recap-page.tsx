@@ -34,7 +34,7 @@ export function RecapPage({
   };
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-2">
         <BackLink href={routes.members(tripId)}>The group</BackLink>
       </div>
@@ -42,7 +42,7 @@ export function RecapPage({
       {recap.resolvedCount === 0 ? (
         <div>
           <p className="eyebrow">{eyebrow}</p>
-          <h1 className="display mt-1 text-[30px] font-semibold leading-tight">{t.recapTitle}</h1>
+          <h1 className="display mt-1 text-[32px] font-bold leading-tight">{t.recapTitle}</h1>
           <p className="mt-1 text-sm text-soft">{t.recapSub}</p>
           <div className="mt-5">
             <EmptyState title={t.recapEmptyTitle} sub={t.recapEmptySub} />
@@ -50,13 +50,11 @@ export function RecapPage({
         </div>
       ) : (
         <>
-          <section className="rounded-[16px] border border-night-sun/40 bg-night-card p-5 text-night-ink">
-            <div className="flex items-start justify-between gap-3">
+          <section className="ticket atmo-twilight">
+            <div className="flex items-start justify-between gap-3 p-5 sm:p-6">
               <div className="min-w-0 flex-1">
                 <p className="eyebrow text-night-sun!">{eyebrow}</p>
-                <h1 className="display mt-1 text-[32px] font-semibold leading-tight">
-                  {t.recapTitle}
-                </h1>
+                <h1 className="display mt-1 text-[34px] font-bold leading-tight">{t.recapTitle}</h1>
                 <p className="mt-1.5 text-sm text-night-soft">{t.recapSub}</p>
               </div>
               <Postmark
@@ -64,11 +62,11 @@ export function RecapPage({
                 year={year}
                 top={over ? "Home" : "Live"}
                 size={76}
-                className="text-night-sun"
+                className="text-night-sun/90"
               />
             </div>
 
-            <div className="mt-5 grid grid-cols-3 divide-x divide-night-line border-t border-night-line pt-4">
+            <div className="ticket-divider grid grid-cols-3 divide-x divide-white/10 px-5 py-4 sm:px-6">
               <div className="min-w-0 pr-3">
                 <p className="eyebrow text-night-soft!">Verdicts</p>
                 <p className="mono mt-1 truncate text-2xl font-bold">{recap.resolvedCount}</p>
@@ -81,7 +79,7 @@ export function RecapPage({
               </div>
               <div className="min-w-0 pl-3">
                 <p className="eyebrow text-night-soft!">Champion</p>
-                <p className="display mt-1 truncate text-2xl font-semibold">
+                <p className="display mt-1 truncate text-2xl font-bold">
                   {champion ? firstName(champion.member) : "—"}
                 </p>
                 {champion && (

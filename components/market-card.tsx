@@ -34,75 +34,82 @@ export function MarketCard({
       : null;
 
   return (
-    <article className="card flex flex-col gap-3 p-4">
-      <div className="flex items-start justify-between gap-2">
-        <span className="eyebrow min-w-0 truncate">
-          {open
-            ? asker
-            : `${mine ? "You" : creator.name} ${market.status === "refunded" ? "voided" : "resolved"}`}{" "}
-          · {timeAgo(open ? market.createdAt : (market.resolvedAt ?? market.createdAt))}
-          {talk && ` · ${talk}`}
-        </span>
-        {market.status !== "open" && <Verdict status={market.status} />}
+    <article className="card flex flex-col justify-between gap-3.5 p-4 sm:p-5">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start justify-between gap-2">
+          <span className="eyebrow flex min-w-0 items-center gap-1.5 truncate">
+            {open && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-no" />}
+            <span className="truncate">
+              {open
+                ? asker
+                : `${mine ? "You" : creator.name} ${market.status === "refunded" ? "voided" : "resolved"}`}{" "}
+              · {timeAgo(open ? market.createdAt : (market.resolvedAt ?? market.createdAt))}
+              {talk && ` · ${talk}`}
+            </span>
+          </span>
+          {market.status !== "open" && <Verdict status={market.status} />}
+        </div>
+
+        <Link
+          href={href}
+          className="display break-words text-[21px] font-bold leading-snug hover:underline"
+        >
+          {market.question}
+        </Link>
+
+        {(open || view.yesPoolC + view.noPoolC > 0) && (
+          <PoolBar
+            yesPoolC={view.yesPoolC}
+            noPoolC={view.noPoolC}
+            participants={participants}
+            meId={me.id}
+            lingo={lingo}
+          />
+        )}
       </div>
 
-      <Link
-        href={href}
-        className="display break-words text-[21px] font-semibold leading-snug hover:underline"
-      >
-        {market.question}
-      </Link>
-
-      {(open || view.yesPoolC + view.noPoolC > 0) && (
-        <PoolBar
-          yesPoolC={view.yesPoolC}
-          noPoolC={view.noPoolC}
-          participants={participants}
-          meId={me.id}
-          lingo={lingo}
-        />
-      )}
-
-      {open && compact && (
-        <Link href={href} className="btn btn-ink h-11 w-full text-sm">
-          {view.mySide ? `Update your ${view.mySide} call →` : "Make your call →"}
-        </Link>
-      )}
-
-      {open && !compact && (
-        <BetPanel
-          marketId={market.id}
-          mySide={view.mySide}
-          myStakeC={view.myStakeC}
-          detailHref={href}
-        />
-      )}
-
-      {open && !compact && mine && view.yesPoolC + view.noPoolC > 0 && (
-        <Link href={`${href}#resolve`} className="btn btn-line text-sm">
-          Yours to resolve →
-        </Link>
-      )}
-
-      {!open && (
-        <div className="flex flex-col gap-2">
-          {myProfitC !== undefined && (
-            <div className="rounded-[10px] border border-line bg-well/65 px-3 py-2.5">
-              <p className={`mono text-sm font-bold ${tone(myProfitC)}`}>
-                {myProfitC === 0
-                  ? t.brokeEven
-                  : (myProfitC > 0 ? t.youWon : t.youLost)(piesText(Math.abs(myProfitC)))}
-              </p>
-              {market.resolutionNote && (
-                <p className="mt-1 line-clamp-2 text-xs text-soft">{market.resolutionNote}</p>
-              )}
-            </div>
-          )}
-          <Link href={href} className="btn btn-line text-xs">
-            View verdict & share card ↗
+      <div className="flex flex-col gap-2">
+        {open && compact && (
+          <Link href={href} className="btn btn-yes h-11 w-full text-sm font-bold">
+            {view.mySide ? `Update your ${view.mySide.toUpperCase()} call →` : "Make your call →"}
           </Link>
-        </div>
-      )}
+        )}
+
+        {open && !compact && (
+          <BetPanel
+            marketId={market.id}
+            mySide={view.mySide}
+            myStakeC={view.myStakeC}
+            detailHref={href}
+          />
+        )}
+
+        {open && !compact && mine && view.yesPoolC + view.noPoolC > 0 && (
+          <Link href={`${href}#resolve`} className="btn btn-line text-sm">
+            Yours to resolve →
+          </Link>
+        )}
+
+        {!open && (
+          <div className="flex flex-col gap-2">
+            {myProfitC !== undefined && (
+              <div className="rounded-xl border border-line bg-well/65 px-3 py-2.5">
+                <p className={`mono text-sm font-bold ${tone(myProfitC)}`}>
+                  {myProfitC === 0
+                    ? t.brokeEven
+                    : (myProfitC > 0 ? t.youWon : t.youLost)(piesText(Math.abs(myProfitC)))}
+                </p>
+                {market.resolutionNote && (
+                  <p className="mt-1 line-clamp-2 text-xs text-soft">{market.resolutionNote}</p>
+                )}
+              </div>
+            )}
+            <Link href={href} className="btn btn-line text-xs">
+              View verdict &amp; share card ↗
+            </Link>
+          </div>
+        )}
+      </div>
     </article>
   );
 }

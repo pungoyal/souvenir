@@ -4,7 +4,7 @@
 // never stored.
 
 import { CURRENCY_INFO, type Currency, isCurrency } from "./split.ts";
-import { DESTINATIONS, HOME } from "./talk.ts";
+import { type Atmosphere, DESTINATIONS, HOME } from "./talk.ts";
 
 // Messages are fit to show the member.
 export class TripError extends Error {}
@@ -180,6 +180,14 @@ export function isoDay(now: Date, timeZone?: string): string {
 
 export function placeOf(trip: { destination: string }): string {
   return DESTINATIONS[trip.destination]?.place ?? trip.destination;
+}
+
+export function flagOf(trip: { destination: string }): string {
+  return DESTINATIONS[trip.destination]?.flag ?? "✈️";
+}
+
+export function atmosphereOf(trip: { destination: string }): Atmosphere {
+  return DESTINATIONS[trip.destination]?.atmosphere ?? "twilight";
 }
 
 export function currencyName(code: string): string {

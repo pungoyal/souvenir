@@ -9,21 +9,29 @@ import { useOpenTrip } from "./trip-store";
  * member still reads and owns what they publish.
  */
 export function Starters({ tripId, drafts }: { tripId: string; drafts: StarterDraft[] }) {
+  const oddTail = drafts.length > 1 && drafts.length % 2 === 1;
   return (
-    <ul className="mt-2 grid gap-2">
-      {drafts.map((d) => (
-        <li key={d.key}>
-          <Link
-            href={`${routes.newMarket(tripId)}?q=${encodeURIComponent(d.question)}&c=${encodeURIComponent(d.criteria)}`}
-            className="card flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:border-ink/40"
-          >
-            <span className="display text-lg font-medium leading-snug">{d.question}</span>
-            <span aria-hidden className="mono text-lg leading-none text-soft">
-              +
-            </span>
-          </Link>
-        </li>
-      ))}
+    <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+      {drafts.map((d, i) => {
+        const spanFull = oddTail && i === drafts.length - 1;
+        return (
+          <li key={d.key} className={spanFull ? "sm:col-span-2" : undefined}>
+            <Link
+              href={`${routes.newMarket(tripId)}?q=${encodeURIComponent(d.question)}&c=${encodeURIComponent(d.criteria)}`}
+              className={`card group flex h-full gap-3 p-4 transition-colors hover:border-yes/50 ${
+                spanFull
+                  ? "flex-col sm:flex-row sm:items-center sm:justify-between"
+                  : "flex-col justify-between"
+              }`}
+            >
+              <span className="display text-[17px] font-semibold leading-snug">{d.question}</span>
+              <span className="mono inline-flex w-fit shrink-0 items-center gap-1 rounded-full border border-line bg-well px-3 py-1 text-[11px] font-semibold text-soft transition-colors group-hover:border-yes/40 group-hover:bg-yes-tint group-hover:text-yes-deep">
+                + Put on record
+              </span>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

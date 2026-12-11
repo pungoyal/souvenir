@@ -122,32 +122,38 @@ export function Bills({
     </li>
   );
 
+  const hasSettlePanel =
+    Boolean(settlement && settlement.plan.length > 0) ||
+    (!settlement && balances.some((b) => b.plan.length > 0)) ||
+    (bills.length > 0 && (!settlement || settlement.plan.length === 0));
+
   return (
-    <div className="mt-4 grid gap-4">
-      <section className="flex flex-col gap-3.5 rounded-[14px] border border-line border-t-2 border-t-up bg-ledger p-4">
+    <div className="mt-4 flex flex-col gap-5">
+      <section className="card pulse-up flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         {mine.length === 0 ? (
-          <div>
-            <p className="eyebrow">Your net balance</p>
-            <p className="mono mt-1 text-[32px] font-bold leading-none text-up">
+          <div className="min-w-0">
+            <p className="eyebrow text-up">Your net balance</p>
+            <p className="mono mt-1.5 text-[28px] font-bold leading-none text-up sm:text-[34px]">
               You&apos;re square.
             </p>
-            <p className="mt-1.5 text-sm text-soft">
+            <p className="mt-2 text-sm text-soft">
               {bills.length === 0 ? t.billsEmptySub : "Nothing for you to pay or collect."}
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
-            <p className="eyebrow">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <p className="eyebrow text-up">
               Your net balance
               {settlement && ` · settled in ${settlement.home.toUpperCase()}`}
             </p>
             {mine.map((m) => (
-              <div key={m.currency}>
-                <p className={`mono text-[34px] font-bold leading-none ${tone(m.netC)}`}>
-                  {m.netC > 0 ? "Owed " : "Owe "}
-                  {fmtMoney(m.currency, Math.abs(m.netC))}
-                </p>
-              </div>
+              <p
+                key={m.currency}
+                className={`mono break-words text-[26px] font-bold leading-none sm:text-[34px] ${tone(m.netC)}`}
+              >
+                {m.netC > 0 ? "Owed " : "Owe "}
+                {fmtMoney(m.currency, Math.abs(m.netC))}
+              </p>
             ))}
             {settlement && mySettlement && mySettlement.foreignC !== 0 && (
               <p className="mono text-xs text-soft">
@@ -158,7 +164,7 @@ export function Bills({
             )}
           </div>
         )}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
           <button
             type="button"
             onClick={() => {
@@ -166,7 +172,7 @@ export function Bills({
               setPaying(false);
               setEditingId(null);
             }}
-            className="btn btn-ink h-11 text-sm"
+            className="btn btn-ink h-11 px-4 text-sm"
           >
             + Add a bill
           </button>
@@ -175,8 +181,9 @@ export function Bills({
             onClick={() => {
               setPaying(true);
               setAdding(false);
+              setEditingId(null);
             }}
-            className="btn btn-line h-11 text-sm"
+            className="btn btn-line h-11 px-4 text-sm"
           >
             Someone paid
           </button>
@@ -198,257 +205,280 @@ export function Bills({
         />
       )}
 
-      {settlement && settlement.plan.length > 0 && (
-        <section className="card overflow-hidden">
-          <div className="flex items-baseline justify-between gap-2 border-b border-line px-4 py-3">
-            <h2 className="display text-xl font-semibold">Settle up</h2>
-            <span className="eyebrow">
-              {settlement.plan.length}{" "}
-              {settlement.plan.length === 1 ? "transfer clears all" : "transfers clear all"}
-            </span>
-          </div>
-          <ul className="list">
-            {mineFirst(settlement.plan, meId).map((transfer) =>
-              transferRow(transfer, settlement.home),
-            )}
-          </ul>
-          <details className="group border-t border-line bg-well/55 px-4">
-            <summary className="mono flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-2 text-[11px] text-soft [&::-webkit-details-marker]:hidden">
-              <span>
-                {fmtRate(settlement.rate)} ({fmtDate(settlement.rate.asOf)}) +{" "}
-                {FX_SURCHARGE_BPS / 100}% forex charge · How this works
-              </span>
-              <span aria-hidden className="shrink-0 transition-transform group-open:rotate-180">
-                ▾
-              </span>
-            </summary>
-            <div className="border-t border-line py-3">
-              <p className="text-xs text-soft">{note}</p>
-              {settlement.nets.length === 0 ? (
-                <p className="mt-2 text-xs text-soft">{t.allSquare}</p>
-              ) : (
-                <ul className="mt-3 grid gap-2">
-                  {settlement.nets.map((n) => (
-                    <li key={n.member.id} className="text-xs">
-                      <div className="flex items-center gap-2">
-                        <Avatar member={n.member} size={20} />
-                        <span className="truncate font-medium">
-                          {n.member.id === meId ? "You" : n.member.name}
-                        </span>
-                        <span className={`mono ml-auto font-bold ${tone(n.netC)}`}>
-                          {fmtMoney(settlement.home, n.netC, { sign: true })}
-                        </span>
-                      </div>
-                      {n.foreignC !== 0 && (
-                        <p className="mono pl-7 text-[11px] text-soft">
-                          {n.homeC !== 0 &&
-                            `${fmtMoney(settlement.home, n.homeC, { sign: true })} at home · `}
-                          {fmtMoney(settlement.rate.from, n.foreignC, { sign: true })} there ≈{" "}
-                          {fmtMoney(settlement.home, n.foreignHomeC, { sign: true })}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="mt-3 text-[11px] text-soft">
-                Paying in {CURRENCY_INFO[settlement.rate.from].name} instead? Record it with Someone
-                paid and the balance follows.
-              </p>
-            </div>
-          </details>
-        </section>
-      )}
-
-      {!settlement &&
-        balances.map(
-          (b) =>
-            b.plan.length > 0 && (
-              <section key={b.currency} className="card overflow-hidden">
+      <div
+        className={
+          hasSettlePanel ? "grid gap-5 xl:grid-cols-12 xl:items-start" : "flex flex-col gap-4"
+        }
+      >
+        {hasSettlePanel && (
+          <div className="flex min-w-0 flex-col gap-4 xl:col-span-5">
+            {settlement && settlement.plan.length > 0 && (
+              <section className="card overflow-hidden">
                 <div className="flex items-baseline justify-between gap-2 border-b border-line px-4 py-3">
-                  <h2 className="display text-xl font-semibold">
-                    Settle up{balances.length > 1 && ` · ${CURRENCY_INFO[b.currency].name}`}
-                  </h2>
+                  <h2 className="display text-xl font-bold">Settle up</h2>
                   <span className="eyebrow">
-                    {b.plan.length} {b.plan.length === 1 ? "transfer" : "transfers"}
+                    {settlement.plan.length}{" "}
+                    {settlement.plan.length === 1 ? "transfer clears all" : "transfers clear all"}
                   </span>
                 </div>
                 <ul className="list">
-                  {mineFirst(b.plan, meId).map((transfer) => transferRow(transfer, b.currency))}
+                  {mineFirst(settlement.plan, meId).map((transfer) =>
+                    transferRow(transfer, settlement.home),
+                  )}
                 </ul>
-              </section>
-            ),
-        )}
-
-      {bills.length > 0 && (!settlement || settlement.plan.length === 0) && (
-        <details className="card group px-4">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-            How this was worked out
-            <span aria-hidden className="text-soft transition-transform group-open:rotate-180">
-              ▾
-            </span>
-          </summary>
-          <div className="border-t border-line py-3">
-            <p className="text-xs text-soft">{note}</p>
-            {balances.map((b) => (
-              <div key={b.currency} className="mt-3">
-                <p className="eyebrow">
-                  {CURRENCY_SYMBOL[b.currency]} {CURRENCY_INFO[b.currency].name}
-                </p>
-                {b.nets.length === 0 ? (
-                  <p className="mt-1 text-xs text-soft">{t.allSquare}</p>
-                ) : (
-                  <ul className="mt-2 grid gap-2">
-                    {b.nets.map(({ member, netC }) => (
-                      <li key={member.id} className="flex items-center gap-2 text-xs">
-                        <Avatar member={member} size={20} />
-                        <span className="truncate font-medium">
-                          {member.id === meId ? "You" : member.name}
-                        </span>
-                        <span className={`mono ml-auto font-bold ${tone(netC)}`}>
-                          {fmtMoney(b.currency, netC, { sign: true })}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-          </div>
-        </details>
-      )}
-
-      {bills.length === 0 ? (
-        <EmptyState title={t.billsEmptyTitle} />
-      ) : (
-        [...byDate].map(([onDate, dayBills]) => (
-          <section key={onDate}>
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="display text-xl font-semibold">{fmtDate(onDate)}</h2>
-              <span className="eyebrow">
-                {dayBills.length} {dayBills.length === 1 ? "entry" : "entries"}
-              </span>
-            </div>
-            <ul className="card list mt-2 overflow-hidden">
-              {dayBills.map((bill) =>
-                editingId === bill.id ? (
-                  <li key={bill.id} className="p-2">
-                    <BillForm
-                      currencies={currencies}
-                      initial={bill}
-                      onDone={() => setEditingId(null)}
-                    />
-                  </li>
-                ) : (
-                  <li key={bill.id}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenId(openId === bill.id ? null : bill.id)}
-                      aria-expanded={openId === bill.id}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-well/45"
+                <details className="group border-t border-line bg-well/55 px-4">
+                  <summary className="mono flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-2 text-[11px] text-soft [&::-webkit-details-marker]:hidden">
+                    <span>
+                      {fmtRate(settlement.rate)} ({fmtDate(settlement.rate.asOf)}) +{" "}
+                      {FX_SURCHARGE_BPS / 100}% forex charge · How this works
+                    </span>
+                    <span
+                      aria-hidden
+                      className="shrink-0 transition-transform group-open:rotate-180"
                     >
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold">
-                          {billLabel(bill, meId)}
-                          {bill.editedAt && (
-                            <span className="ml-1.5 text-xs font-normal text-soft">edited</span>
-                          )}
-                        </p>
-                        <p className="mt-0.5 truncate text-xs text-soft">
-                          {bill.kind === "settlement"
-                            ? "payment"
-                            : `${bill.entries
-                                .filter((e) => e.paidC > 0)
-                                .map((e) => who(e.member, "you"))
-                                .join(" & ")} paid · split ${
-                                bill.entries.filter((e) => e.participant).length
-                              } ways`}
-                          {(comments[bill.id]?.length ?? 0) > 0 &&
-                            ` · ${comments[bill.id].length} ${
-                              comments[bill.id].length === 1 ? "comment" : "comments"
-                            }`}
-                        </p>
+                      ▾
+                    </span>
+                  </summary>
+                  <div className="border-t border-line py-3">
+                    <p className="text-xs text-soft">{note}</p>
+                    {settlement.nets.length === 0 ? (
+                      <p className="mt-2 text-xs text-soft">{t.allSquare}</p>
+                    ) : (
+                      <ul className="mt-3 grid gap-2">
+                        {settlement.nets.map((n) => (
+                          <li key={n.member.id} className="text-xs">
+                            <div className="flex items-center gap-2">
+                              <Avatar member={n.member} size={20} />
+                              <span className="truncate font-medium">
+                                {n.member.id === meId ? "You" : n.member.name}
+                              </span>
+                              <span className={`mono ml-auto font-bold ${tone(n.netC)}`}>
+                                {fmtMoney(settlement.home, n.netC, { sign: true })}
+                              </span>
+                            </div>
+                            {n.foreignC !== 0 && (
+                              <p className="mono pl-7 text-[11px] text-soft">
+                                {n.homeC !== 0 &&
+                                  `${fmtMoney(settlement.home, n.homeC, { sign: true })} at home · `}
+                                {fmtMoney(settlement.rate.from, n.foreignC, { sign: true })} there ≈{" "}
+                                {fmtMoney(settlement.home, n.foreignHomeC, { sign: true })}
+                              </p>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="mt-3 text-[11px] text-soft">
+                      Paying in {CURRENCY_INFO[settlement.rate.from].name} instead? Record it with
+                      Someone paid and the balance follows.
+                    </p>
+                  </div>
+                </details>
+              </section>
+            )}
+
+            {!settlement &&
+              balances.map(
+                (b) =>
+                  b.plan.length > 0 && (
+                    <section key={b.currency} className="card overflow-hidden">
+                      <div className="flex items-baseline justify-between gap-2 border-b border-line px-4 py-3">
+                        <h2 className="display text-xl font-bold">
+                          Settle up{balances.length > 1 && ` · ${CURRENCY_INFO[b.currency].name}`}
+                        </h2>
+                        <span className="eyebrow">
+                          {b.plan.length} {b.plan.length === 1 ? "transfer" : "transfers"}
+                        </span>
                       </div>
-                      <span className="mono shrink-0 text-sm font-bold">
-                        {fmtMoney(bill.currency, bill.totalC)}
-                      </span>
-                    </button>
-                    {openId === bill.id && (
-                      <div className="border-t border-dashed border-line bg-well/30 px-4 py-3 text-sm">
-                        <ul className="grid gap-1.5">
-                          {bill.entries.map((e) => (
-                            <li key={e.member.id} className="flex items-center gap-2">
-                              <Avatar member={e.member} size={20} />
-                              <span className="truncate text-xs font-medium">{who(e.member)}</span>
-                              <span className="mono ml-auto text-xs text-soft">
-                                {e.paidC > 0 && `paid ${fmtMoney(bill.currency, e.paidC)}`}
-                                {e.paidC > 0 && e.owedC > 0 && " · "}
-                                {e.owedC > 0 && `owes ${fmtMoney(bill.currency, e.owedC)}`}
+                      <ul className="list">
+                        {mineFirst(b.plan, meId).map((transfer) =>
+                          transferRow(transfer, b.currency),
+                        )}
+                      </ul>
+                    </section>
+                  ),
+              )}
+
+            {bills.length > 0 && (!settlement || settlement.plan.length === 0) && (
+              <details className="card group px-4">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                  How this was worked out
+                  <span
+                    aria-hidden
+                    className="text-soft transition-transform group-open:rotate-180"
+                  >
+                    ▾
+                  </span>
+                </summary>
+                <div className="border-t border-line py-3">
+                  <p className="text-xs text-soft">{note}</p>
+                  {balances.map((b) => (
+                    <div key={b.currency} className="mt-3">
+                      <p className="eyebrow">
+                        {CURRENCY_SYMBOL[b.currency]} {CURRENCY_INFO[b.currency].name}
+                      </p>
+                      {b.nets.length === 0 ? (
+                        <p className="mt-1 text-xs text-soft">{t.allSquare}</p>
+                      ) : (
+                        <ul className="mt-2 grid gap-2">
+                          {b.nets.map(({ member, netC }) => (
+                            <li key={member.id} className="flex items-center gap-2 text-xs">
+                              <Avatar member={member} size={20} />
+                              <span className="truncate font-medium">
+                                {member.id === meId ? "You" : member.name}
+                              </span>
+                              <span className={`mono ml-auto font-bold ${tone(netC)}`}>
+                                {fmtMoney(b.currency, netC, { sign: true })}
                               </span>
                             </li>
                           ))}
                         </ul>
-                        <p className="mt-2.5 text-xs text-soft">
-                          added by {who(bill.createdBy, "you")} {timeAgo(bill.createdAt)}
-                          {bill.editedBy &&
-                            bill.editedAt &&
-                            ` · edited by ${who(bill.editedBy, "you")} ${timeAgo(bill.editedAt)}`}
-                        </p>
-                        <div className="mt-2.5 flex items-center gap-2">
-                          {bill.kind === "expense" && (
-                            <button
-                              type="button"
-                              disabled={pending}
-                              onClick={() => {
-                                setEditingId(bill.id);
-                                setAdding(false);
-                              }}
-                              className="btn btn-line min-h-9 px-3 text-xs"
-                            >
-                              Edit
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            disabled={pending}
-                            onClick={() => remove(bill)}
-                            className="btn btn-link min-h-9 px-2.5 text-xs text-no-deep"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                        <div className="mt-3 border-t border-dashed border-line pt-3">
-                          <p className="eyebrow">{t.commentsHeading}</p>
-                          <div className="mt-2">
-                            <CommentsSection
-                              comments={comments[bill.id] ?? []}
-                              members={members}
-                              meId={meId}
-                              lingo={lingo}
-                              onPost={(body, mentions) =>
-                                append({
-                                  t: "comment",
-                                  id: crypto.randomUUID(),
-                                  billId: bill.id,
-                                  body,
-                                  mentions,
-                                })
-                              }
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </li>
-                ),
-              )}
-            </ul>
-          </section>
-        ))
-      )}
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+        )}
 
-      {error && <p className="text-sm font-semibold text-no-deep">{error}</p>}
-      {pending && <p className="text-xs text-soft">{t.recording}</p>}
+        <div className={`flex min-w-0 flex-col gap-4 ${hasSettlePanel ? "xl:col-span-7" : ""}`}>
+          {bills.length === 0 ? (
+            <EmptyState title={t.billsEmptyTitle} />
+          ) : (
+            [...byDate].map(([onDate, dayBills]) => (
+              <section key={onDate}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="display text-xl font-bold">{fmtDate(onDate)}</h2>
+                  <span className="eyebrow">
+                    {dayBills.length} {dayBills.length === 1 ? "entry" : "entries"}
+                  </span>
+                </div>
+                <ul className="card list mt-2 overflow-hidden">
+                  {dayBills.map((bill) =>
+                    editingId === bill.id ? (
+                      <li key={bill.id} className="p-2">
+                        <BillForm
+                          currencies={currencies}
+                          initial={bill}
+                          onDone={() => setEditingId(null)}
+                        />
+                      </li>
+                    ) : (
+                      <li key={bill.id}>
+                        <button
+                          type="button"
+                          onClick={() => setOpenId(openId === bill.id ? null : bill.id)}
+                          aria-expanded={openId === bill.id}
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-well/45"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold">
+                              {billLabel(bill, meId)}
+                              {bill.editedAt && (
+                                <span className="ml-1.5 text-xs font-normal text-soft">edited</span>
+                              )}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs text-soft">
+                              {bill.kind === "settlement"
+                                ? "payment"
+                                : `${bill.entries
+                                    .filter((e) => e.paidC > 0)
+                                    .map((e) => who(e.member, "you"))
+                                    .join(" & ")} paid · split ${
+                                    bill.entries.filter((e) => e.participant).length
+                                  } ways`}
+                              {(comments[bill.id]?.length ?? 0) > 0 &&
+                                ` · ${comments[bill.id].length} ${
+                                  comments[bill.id].length === 1 ? "comment" : "comments"
+                                }`}
+                            </p>
+                          </div>
+                          <span className="mono shrink-0 text-sm font-bold">
+                            {fmtMoney(bill.currency, bill.totalC)}
+                          </span>
+                        </button>
+                        {openId === bill.id && (
+                          <div className="border-t border-dashed border-line bg-well/30 px-4 py-3 text-sm">
+                            <ul className="grid gap-1.5">
+                              {bill.entries.map((e) => (
+                                <li key={e.member.id} className="flex items-center gap-2">
+                                  <Avatar member={e.member} size={20} />
+                                  <span className="truncate text-xs font-medium">
+                                    {who(e.member)}
+                                  </span>
+                                  <span className="mono ml-auto text-xs text-soft">
+                                    {e.paidC > 0 && `paid ${fmtMoney(bill.currency, e.paidC)}`}
+                                    {e.paidC > 0 && e.owedC > 0 && " · "}
+                                    {e.owedC > 0 && `owes ${fmtMoney(bill.currency, e.owedC)}`}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                            <p className="mt-2.5 text-xs text-soft">
+                              added by {who(bill.createdBy, "you")} {timeAgo(bill.createdAt)}
+                              {bill.editedBy &&
+                                bill.editedAt &&
+                                ` · edited by ${who(bill.editedBy, "you")} ${timeAgo(bill.editedAt)}`}
+                            </p>
+                            <div className="mt-2.5 flex items-center gap-2">
+                              {bill.kind === "expense" && (
+                                <button
+                                  type="button"
+                                  disabled={pending}
+                                  onClick={() => {
+                                    setEditingId(bill.id);
+                                    setAdding(false);
+                                    setPaying(false);
+                                  }}
+                                  className="btn btn-line min-h-9 px-3 text-xs"
+                                >
+                                  Edit
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                disabled={pending}
+                                onClick={() => remove(bill)}
+                                className="btn btn-link min-h-9 px-2.5 text-xs text-no-deep"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                            <div className="mt-3 border-t border-dashed border-line pt-3">
+                              <p className="eyebrow">{t.commentsHeading}</p>
+                              <div className="mt-2">
+                                <CommentsSection
+                                  comments={comments[bill.id] ?? []}
+                                  members={members}
+                                  meId={meId}
+                                  lingo={lingo}
+                                  onPost={(body, mentions) =>
+                                    append({
+                                      t: "comment",
+                                      id: crypto.randomUUID(),
+                                      billId: bill.id,
+                                      body,
+                                      mentions,
+                                    })
+                                  }
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </section>
+            ))
+          )}
+
+          {error && <p className="text-sm font-semibold text-no-deep">{error}</p>}
+          {pending && <p className="text-xs text-soft">{t.recording}</p>}
+        </div>
+      </div>
     </div>
   );
 }
