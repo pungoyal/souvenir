@@ -21,8 +21,9 @@ trip settled in the home currency at the day's rate), `lib/mentions`
 (`@name` resolution), `lib/crypto` (sealing: envelopes, blobs, link wraps),
 `lib/keys` (a member's keyring and the links that carry keys), `lib/events`
 (what a member can do on a sealed trip), `lib/replay` (the rules of a sealed
-trip, run on every phone), `lib/format` (how a moment reads: an age, a
-deadline, a date).
+trip, run on every phone), `lib/today` (Today triage, net money, standing),
+`lib/format` (how a moment or date span reads: an age, a deadline, a date, a
+day range).
 Read the test before changing a module; change them together.
 
 ## Commands (pnpm 12)
@@ -139,25 +140,36 @@ hook manager): biome on staged files, tsc, full test suite.
   guess one. UI vocabulary is _prediction / call / resolve /
   pool / stamp / points_; never _bet, wager, stake (as money), odds, payout,
   cash_. Code keeps `market/stake/settle*/amountC`. Don't half-rename either.
-- **The trip opens on Today.** Bottom tabs (`components/trip-nav.tsx`): Today
-  (`/t/[id]`), Calls (`/calls?tab=`), Money (`/bills`), Group (`/members`);
-  `/talk` opens from the header pill (`components/trip-header.tsx`) without tabs. Today is `lib/today.ts` (`needsYou`, `myMoney`,
-  `standing`) plus `lib/trips` `tripClock`; its greeting is the destination's
+- **The trip opens on Today.** Responsive Flighty × Apple Wallet shell
+  (`components/trip-header.tsx`, `components/trip-nav.tsx`): on mobile (`< lg`),
+  a compact destination header with interpreter pill and a floating
+  frosted-glass bottom pill dock (`Today` `/t/[id]`, `Calls` `/calls?tab=`,
+  `Money` `/bills`, `Group` `/members`); on desktop (`lg:`), a sticky left Trip
+  Rail (passport switcher, vertical nav, Street Interpreter dock, account)
+  beside a `max-w-6xl` Bento canvas (bottom dock hidden). `/talk` hides the
+  workspace chrome only when unlocked and international (matching `<Sealed>`'s
+  open predicate) while keeping root security/terms banners visible above it.
+  Today is `lib/today.ts` (`needsYou`, `myMoney`, `standing`) plus `lib/trips`
+  (`tripClock`, `atmosphereOf`, `flagOf`); its greeting is the destination's
   `Speaker.greeting`. There is no inbox tab: Activity (`/inbox`) is the full
-  list and the only thing that moves the cursor. Colours are tokens in
-  `app/globals.css`; never hard-code one a token names.
-- Inbox and the For-you rail are derived on the phone from the replayed trip
-  (`lib/views` `inbox`/`listMarkets`). Stored state is only
-  `memberships.inbox_seen_at`; which predictions a phone has opened is that
-  phone's business (`components/seen.ts`, localStorage), noted by a client
-  effect so link prefetches never count, and never an event.
+  list and the only thing that moves the cursor. Colours, elevations, and
+  `.atmo-*` boarding-pass gradients are tokens in `app/globals.css`; never
+  hard-code hex colours in DOM components. `.ticket-divider` uses
+  `--ticket-notch` so die-cut notches blend on both `--color-paper` and `.card`.
+- Inbox, Today's `Needs you` queue, and Calls ranking are derived on the phone
+  from the replayed trip (`lib/views` `inbox`/`listMarkets`, `lib/today`
+  `needsYou`). Stored state is only `memberships.inbox_seen_at`; which
+  predictions a phone has opened is that phone's business (`components/seen.ts`,
+  localStorage), noted by a client effect so link prefetches never count, and
+  never an event.
 - The group and the leaderboard are one page (`/t/[id]/members`): a single
-  ranked table, calibrating members under a divider row, with the invite and
-  recovery machinery below it. Its only stats source is `leaderboard(tripId)`,
-  which already replays every balance — never add a `netOf` per member beside
-  it. The recap (`/t/[id]/recap`) is the season summed up — table, rivalries
-  (`lib/stats` `rivalries`/`nemesisOf`), biggest swings — and the thing a trip
-  shares when it is over.
+  ranked table, calibrating members under a divider row, with the invite, key,
+  and recovery machinery beside it on desktop when present (conditional 2-column
+  split so non-organisers have no empty aside). Its only stats source is
+  `leaderboard(tripId)`, which already replays every balance — never add a
+  `netOf` per member beside it. The recap (`/t/[id]/recap`) is the season summed
+  up — table, rivalries (`lib/stats` `rivalries`/`nemesisOf`), biggest swings —
+  and the thing a trip shares when it is over.
 - **Growth is the product's own artifacts, not a marketing surface.** Two
   pages are reachable by URL alone, on purpose: `/join/[code]` shows the table
   before anyone sits down (trip, roster names, a few open questions), and
@@ -286,9 +298,10 @@ hook manager): biome on staged files, tsc, full test suite.
   decides the voice, the prompt, and the foreign currency; `lib/trips`
   `tripConfig` derives that currency and drops it when it is the home one, so
   a domestic trip has one currency and no bill ever asks. A new destination is
-  a line in `DESTINATIONS` — language, currency, and the IANA zone its
+  a line in `DESTINATIONS` — language, currency, the IANA zone its
   calendar days run on (`tripToday`: a trip ends when its last day does
-  _there_, not at anyone's home midnight) — plus a line in `lib/split.ts`
+  _there_, not at anyone's home midnight), and its boarding-pass `atmosphere` —
+  plus a line in `lib/split.ts`
   `CURRENCY_INFO` if its money is new, which `resolvePair` refuses rather than
   discovers at the till. The currency column is text; the set lives in code.
   Who speaks is two settings, not one. On the device, `pickVoice` reads the
@@ -321,7 +334,7 @@ hook manager): biome on staged files, tsc, full test suite.
   language.
   A lingo is how the app talks _to a member_; the destination language is how a
   member talks to a stranger. Do not add one to `lingo.yaml` — it would owe all
-  47 fields and would be roasting the wrong person.
+  of `english`'s fields and would be roasting the wrong person.
 - pnpm hoisted linker (pnpm-workspace.yaml) keeps standalone output identical
   locally and in Docker; one arm64 image serves the app and runs migrations
   (`next.config.ts` `outputFileTracingIncludes`).

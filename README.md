@@ -1,137 +1,113 @@
 # Souvenir
 
-The app for the trip that actually happens. A friend group opens a **trip**,
-drops one link in the group chat, and puts its arguments on the record as
-zero-sum, play-money predictions about the trip itself — who books by Friday,
-who's last to the airport, who haggles the taxi down to what they bragged. Virtual
-stamps only, no house: winners split exactly what losers put in, everything
-is on the record, and over the trip the leaderboard reveals who can actually
-predict things. Split bills and a two-way interpreter sit beside the game.
+**The private app for the trip that actually happens.** — [souvenir.vaari.dev](https://souvenir.vaari.dev)
 
-Every trip is **sealed end to end**: predictions, calls, verdicts, comments,
-reactions and bills are encrypted on the phone under a key the server never
-holds. The server orders the record and counts it; it cannot read it, and
-neither can anyone with the database.
+A friend group opens a **trip**, drops one link in the group chat, and puts its
+arguments on the record as zero-sum, play-money predictions about the trip
+itself — who books by Friday, who's last to the airport, who haggles the taxi
+down. Multi-currency split bills and a two-way street interpreter sit beside the
+game, all **end-to-end sealed** on members' phones.
 
-## The game
+---
 
-- A **trip** is the table: a name, a destination, the two currencies it
-  spends (one, if domestic), optional dates, and a cap per prediction. Anyone
-  can open one; they are its first **organiser**, and members arrive by link.
-- Any member opens a **prediction** (binary question + explicit resolution
-  criteria) and later resolves it **YES**, **NO**, or **void**. An empty trip
-  offers **starters** — the questions every friend trip argues about.
-- Call either side, up to the trip's cap per prediction; a **switch** moves
-  your whole call across before resolution.
-- Resolution splits the entire pool pro-rata among the winning side
-  (largest-remainder rounding, exactly zero-sum). Voids — and resolutions where
-  nobody held the winning side — refund every bet.
-- **Infinite bank**: no starting balance, no balance check; your number is
-  lifetime net and it can go negative.
-- **The table** is one page per trip, ranked by ROI once you have
-  `RANKED_MIN_RESOLVED` verdicts; before that you sit under the line,
-  "calibrating". No odds are ever displayed. The **recap** sums the season up:
-  the table, the rivalries, the biggest swings — and shares as text.
-- A resolved prediction has a public **verdict card** (`/card/[id]`, an
-  unguessable id, first names and stamps only) with an image built for WhatsApp.
-  Invite links show the table before anyone sits down. Those two pages are the
-  whole growth loop; `pnpm stats` reads it.
-- The **inbox** and the home page's **"Picked for you"** rail (open predictions
-  you haven't joined, ranked by heat, pool, split, table-mates, topic, and
-  freshness — each pick labeled with why) are derived on the phone from the
-  replayed trip. No stored notifications, scores, or profiles.
+## What's inside
 
-## Private trips
+- **Today** (`/t/[id]`): destination-atmospheric boarding pass (countdown or
+  `DAY N`, die-cut ticket stub, crew avatars), a live **Needs you** triage queue
+  (calls waiting on you, predictions yours to resolve, `@mentions`), phase-aware
+  starter prompts, and solo-setup or active-trip Bento pulse cards.
+- **Calls** (`/t/[id]/calls`): binary predictions backed by virtual **stamps**
+  up to the trip's per-call cap. Infinite bank, zero-sum settlement (largest-
+  remainder rounding; voids and no-winner calls refund every call), no odds
+  displayed. Resolved calls mint a shareable die-cut **verdict card**
+  (`/card/[id]`) with a WhatsApp-ready OG image.
+- **Money** (`/t/[id]/bills`): a sealed multi-currency bill ledger (destination
+  and home currency, or single-currency for domestic trips). Collapses debts
+  into the fewest home-currency transfers using the day's public FX rate plus a
+  5% forex surcharge (`lib/fx.ts`), falling back to per-currency settlement if
+  no rate is reachable. A ledger of what members record — never a payment rail.
+- **Group & Recap** (`/t/[id]/members`, `/t/[id]/recap`): ranked leaderboard
+  (members with `< RANKED_MIN_RESOLVED` verdicts calibrate below a divider),
+  season recap (table, rivalries, biggest swings), and transparent invite,
+  key-link, and recovery controls.
+- **Talk** (`/t/[id]/talk`): a full-screen obsidian two-way street interpreter
+  for talking to locals on one phone. Turns live only in the browser tab and
+  are never stored; phrases a member explicitly taps to keep land in the
+  trip's sealed phrasebook for offline/on-device replay.
 
-The design is [`docs/private-trips.md`](docs/private-trips.md). In short:
+## Design & layout
 
-- **The log.** Everything a member does is an event, sealed on the phone
-  (AES-256-GCM, `lib/crypto.ts`) under the trip's key and appended to
-  `events`. The server checks the seat, epoch, size and envelope shape
-  (`appendEvent`), nothing else. Every phone replays the whole log
-  (`lib/replay.ts`) and derives every page from it (`lib/views.ts`).
-- **The key.** Made on the phone that opens the trip, kept in its keyring
-  (IndexedDB). It moves only through people: an invite link carries it in
-  the URL fragment, which browsers never send; a _key link_ (`/k/[code]`,
-  30 minutes, minted by any member for any seat) puts it on a second or
-  replacement phone, and is how a member who lost every passkey gets it back.
-  Links are shown once, where minted. The server stores keys only wrapped
-  under secrets it has never seen.
-- **Leaving.** A key cannot be taken back, so a seat that goes marks the trip
-  for rotation: an organiser's phone makes a new key, wraps it to each seat's
-  announced member key, and the server turns the epoch only when nobody is
-  left out. The departed member reads nothing written after.
-- **The backup.** A PRF-capable passkey derives the same secret on every
-  device it syncs to; the keyring is sealed under it in `keyring_wraps` and
-  restored after a sign-in with that passkey. No PRF, no backup; the way
-  back is a key link.
-- **Readable on purpose**: the trip's shape (destination, dates, currencies,
-  cap), the roster and roles, and who appended what when and how big. The
-  name, phrasebook and bills are sealed. A verdict card is plaintext because
-  a member's phone published it on share; anyone on the trip can take it down.
+Built as a tactile **Flighty × Apple Wallet** workspace in both Light and Dark
+themes:
 
-## Where the trip goes
+- **Desktop (`lg:`)**: persistent left Trip Rail (trip passport switcher,
+  vertical 4-tab nav with live badges, dedicated Street Interpreter dock,
+  account switcher) beside a `max-w-6xl` Bento canvas.
+- **Mobile (`< lg`)**: compact destination header with interpreter pill and a
+  floating frosted-glass bottom pill dock.
+- **Destination atmospheres**: every destination in `lib/talk.ts`
+  (`DESTINATIONS`) declares one of five lighting presets (`desert`, `tropical`,
+  `twilight`, `alpine`, `coastal`), driving boarding passes and the public
+  landing showcase with zero hardcoded countries in components.
+- **Tokens**: all semantic colours, specular elevations, and typography
+  (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`) live in
+  `app/globals.css`.
 
-A trip is pointed at one of twenty-one **destinations**, the only place the
-code knows about a country: one line in `lib/talk.ts` `DESTINATIONS` names
-the local language (code, BCP-47 tag, script, preferred voice, and where the
-language ends a polite sentence by speaker, as Thai does, the forms and the
-interpreter's rule), the currency, and the IANA zone the trip's days run on.
+## End-to-end encryption
 
-- **Two currencies, at most.** The trip settles in the group's home currency
-  (INR unless said otherwise) and spends the destination's; a domestic trip
-  has one and is never asked. `lib/split.ts` keeps them apart — shares, nets,
-  the fewest transfers per currency — and `lib/fx.ts` brings them together
-  when the group is home: the foreign nets are read at the day's public rate
-  (`lib/rates.ts`, `FX_BASE_URL`, cached an hour, the request naming only two
-  currency codes) plus the forex charge a card takes, rounded so they still
-  sum to nothing, into one plan in the home currency. No rate reachable, each
-  currency settles on its own — a rate is never guessed.
-- **The clock.** A trip ends when its last day ends _there_ (`tripToday`),
-  not at anyone's home midnight; phases ("in 12 days", "last day", "home")
-  and the starters follow it.
-- **Talking to locals.** `/talk` is a two-way interpreter on one phone: tap
-  your side, speak, and it says it out loud in the local language; hand the
-  phone over and it comes back in yours. It opens from the header pill (hidden
-  when the group speaks the local language) with no tab bar. Nothing is stored — the conversation
-  lives in the tab — except a phrase a member deliberately keeps, which lands
-  in the sealed log as the trip's phrasebook, carrying its language so it is
-  read by the right voice later or by none. Listening is the browser's own
-  recogniser; speaking is the device's own voice first, then an optional
-  server voice (`SPEECH_*`), configured per language.
+Full specification: [`docs/private-trips.md`](docs/private-trips.md).
 
-## The rest
+- **Sealed event log**: predictions, calls, verdicts, comments, reactions,
+  bills, and kept phrases are encrypted on the phone (AES-256-GCM,
+  `lib/crypto.ts`) under the trip key before posting to `events`. The trip name
+  is sealed separately in `trips.name_enc`. The server validates seat, epoch,
+  size, and envelope shape (`appendEvent`), orders rows, and never reads
+  plaintext. Every phone replays the log (`lib/replay.ts`) and derives views
+  locally (`lib/views.ts`).
+- **Key movement**: keys are generated on the creator's phone, stored in
+  IndexedDB (`components/keyring.tsx`), and move only through URL `#fragments`
+  on invite and 30-minute key links (`/k/[code]`), which browsers never send to
+  the server.
+- **Passkey PRF backup**: PRF-capable passkeys derive a deterministic secret on
+  synced devices to store and restore an encrypted keyring backup in
+  `keyring_wraps` — opaque to the server.
+- **Rotation on departure**: removing or losing a seat marks `key_stale_since`;
+  an organiser rotates the trip key wrapped to each remaining seat's log-
+  announced public key (`member.hello`).
+- **Readable on purpose**: trip metadata (destination, dates, currencies, cap),
+  roster and roles, event timestamps/sizes, and any verdict card a member
+  explicitly publishes to `/card/[id]` (removable by any trip member).
 
-**Bills** are the one place real money is named: a sealed ledger of what
-members say they paid and owe, never a payment rail, and never linked to a
-prediction. **Lingo**: members pick the dialect the app speaks to them in;
-all flavored copy lives in [`lingo.yaml`](lingo.yaml), `english` is the
-reference, and a dialect missing one of its fields fails the build. Rule
-errors and buttons stay plain in every lingo. **Sign-in** is passkeys
-(verified on `node:crypto`, no library) or Google; **recovery** from losing
-every passkey is an organiser-minted 30-minute link, announced on the
-members page and in a banner to the member it names; the console
-(`pnpm recovery:link`) is the failsafe under that. **Names** are distinct per
-trip so `@mentions` resolve. **Avatars** are an upload or a monogram seeded
-by member id.
+## Destinations, currencies & lingo
 
-**The tests are the spec.** Every pure module in `lib/` has a `*.test.ts`
-beside it (list in `AGENTS.md`). `pnpm test` runs pure logic only; no UI
-tests, by design.
+- **21 destinations** live solely in `DESTINATIONS` (`lib/talk.ts`): country
+  flag, place name, local language/BCP-47 tag/script/voice preference (plus
+  gendered polite particles where applicable, e.g. Thai ครับ/ค่ะ), currency
+  (`lib/split.ts`), IANA timezone (`tripToday` runs the trip clock on local
+  time), and boarding-pass `atmosphere`.
+- **11 lingos** live in [`lingo.yaml`](lingo.yaml) (`english` is canonical;
+  `pnpm lingo:gen` enforces exact key parity at dev/build time). Lingos flavour
+  the UI for a member; destination languages interpret for locals.
 
-**Vocabulary.** UI: _prediction, call, resolve, pool, stamp_. Code and schema:
-`market`, `stake`, `settle*`, `amountC`. Keep them apart. Stamps are never money
-and never near money: no purchase, no cash-out, no prize, no amount on a
-prediction — that is what keeps the game a social game under India's PROGA
-2025 and off the stores' gambling ratings.
+## Guardrails & vocabulary
+
+- **Stamps ≠ Money**: virtual stamps have no purchase, cash-out, or prize, and
+  are never linked to real money or bills. This keeps Souvenir an online social
+  game under India's PROGA 2025.
+- **UI vocabulary**: _prediction, call, resolve, pool, stamp, points_ — never
+  _bet, wager, stake (as money), odds, payout, cash_. Code and schema keep
+  `market`, `stake`, `settle*`, `amountC`.
+- **Tests are the spec**: every pure module under `lib/` has a colocated
+  `*.test.ts` (430 tests across 27 files). `pnpm test` runs pure logic only; no
+  UI/component tests by design.
 
 ## Stack
 
-Next.js 16 (App Router, server actions) · React 19 · TypeScript 7 ·
-Tailwind CSS 4 · Google OAuth (no auth library) · Postgres 19 · Drizzle ORM ·
-Biome · Vitest · pnpm 12 · Docker. Optional LLM (any Anthropic-compatible API)
-for prediction-draft polish and live interpreting; optional MiniMax
-`/v1/t2a_v2` endpoint for speech.
+Next.js 16 (App Router, server actions) · React 19 · TypeScript 7 · Tailwind
+CSS 4 · Postgres 19 · Drizzle ORM · dependency-free WebAuthn passkeys
+(`node:crypto`) + optional Google OAuth · pino JSON logging · Biome · Vitest ·
+pnpm 12 · Docker. Optional Anthropic-compatible LLM endpoint (draft polish +
+live interpreting) and MiniMax `/v1/t2a_v2` (server speech fallback).
 
 ## Local development
 
@@ -144,92 +120,60 @@ pnpm seed                     # optional demo data
 pnpm dev                      # http://localhost:3000
 ```
 
-`AUTH_DEV_LOGIN=true` enables a passwordless dev login (any email). **Never
-in production.** Full stack in Docker: `docker compose up -d --build` (db →
-one-shot `migrate` → app, on 127.0.0.1:3004; set `AUTH_URL=http://127.0.0.1:3004`
-for it, since a passkey is bound to `AUTH_URL`'s origin). `docker-compose.override.yml`
-adds those host ports; it is never copied to the server, which publishes none.
-
-`/talk` needs a microphone, which browsers hand over only in a secure context
-(`localhost` counts, a LAN address does not). Reach it from a phone with
-`pnpm dev:https` (self-signed; accept the warning) and set `AUTH_URL` to the
-same `https://<your-ip>:3000`. Passkeys are off there (an IP cannot be a
-WebAuthn relying party); use the dev login.
+- `AUTH_DEV_LOGIN=true` enables passwordless dev login (any email) — **never
+  set in production**.
+- **Full stack in Docker**: `docker compose up -d --build` runs `db` →
+  one-shot `migrate` → `app` on `http://127.0.0.1:3004` (set `AUTH_URL` to
+  match, as passkeys bind to its origin). `docker-compose.override.yml`
+  publishes local ports and is never deployed.
+- **Testing `/talk` from a phone**: browsers require a secure context for the
+  microphone. Run `pnpm dev:https` (self-signed TLS on `0.0.0.0:3000`) and set
+  `AUTH_URL=https://<your-lan-ip>:3000` (use dev login; WebAuthn disallows IP
+  RP IDs).
 
 ## Configuration
 
-Every variable is validated in `lib/env.ts`; `.env.example` is the annotated
-list. Highlights:
+Every environment variable is Zod-validated in [`lib/env.ts`](lib/env.ts) and
+documented in [`.env.example`](.env.example).
 
-| Variable                                                  | Purpose                                                                                                                                                                     |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                            | Postgres connection (dev default matches compose)                                                                                                                           |
-| `AUTH_URL`                                                | Public base URL; Google OAuth callbacks derive from it                                                                                                                      |
-| `AUTH_GOOGLE_ID/SECRET`                                   | Google OAuth app (redirect URI `{AUTH_URL}/api/auth/callback/google`)                                                                                                       |
-| `RANKED_MIN_RESOLVED`                                     | Verdicts needed to appear ranked (default 5)                                                                                                                                |
-| `CONTACT_EMAIL`                                           | Shown on `/privacy`: grievances, and verification requests                                                                                                                  |
-| `PORT`                                                    | HTTP port the app listens on                                                                                                                                                |
-| `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL`              | Optional draft-polish and live interpreting endpoint (hidden when unset)                                                                                                    |
-| `SPEECH_BASE_URL` / `SPEECH_API_KEY`                      | Optional voice for phones with none: MiniMax `/v1/t2a_v2` (hidden when unset)                                                                                               |
-| `SPEECH_VOICES` / `SPEECH_VOICE_US` / `SPEECH_VOICE_THEM` | Which voice says which language (`th=…,hi=…`), and the fallback per side; a language with no voice gets the device's or none. `pnpm speech:check` hears every language once |
-| `FX_BASE_URL`                                             | Where the day's exchange rate comes from, for settling the whole trip in the home currency (currency-api shape; defaults to the public mirror)                              |
+| Variable                                                  | Purpose                                                                                           |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                            | Postgres connection string (dev default matches compose)                                          |
+| `AUTH_SECRET`                                             | Cookie signing secret (minimum 16 chars; generate with `openssl rand -base64 32`)                 |
+| `AUTH_URL`                                                | Public base URL; passkey RP ID and Google OAuth redirect derive from it                           |
+| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`                   | Optional Google OAuth (`{AUTH_URL}/api/auth/callback/google`)                                     |
+| `RANKED_MIN_RESOLVED`                                     | Verdicts needed to appear ranked on the leaderboard (default `5`)                                 |
+| `CONTACT_EMAIL`                                           | Shown on `/privacy` for grievances and build-verification requests                                |
+| `LOG_LEVEL`                                               | Pino log level (`fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`)                     |
+| `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL`              | Optional Anthropic-compatible endpoint for draft polish and `/talk` interpreting                  |
+| `SPEECH_BASE_URL` / `SPEECH_API_KEY`                      | Optional MiniMax `/v1/t2a_v2` voice fallback when a device has no local TTS voice                 |
+| `SPEECH_VOICES` / `SPEECH_VOICE_US` / `SPEECH_VOICE_THEM` | Per-language voice map (`th=…,hi=…`) and side fallbacks; verified with `pnpm speech:check`        |
+| `FX_BASE_URL`                                             | Public exchange-rate endpoint for home-currency settlement (cached 1h; defaults to public mirror) |
 
-Anyone can open an account (passkey or Google) and a trip. Trips are
-invite-only: organisers mint a single-use or group link on the members page;
-whoever opens it sees the table, picks a name, creates a passkey, and is in,
-with no email or Google account. The link carries the trip's key in its
-fragment, so copy it whole. Members are 18+ and accept the terms at sign-up;
-accounts can be deleted from the account page.
+## Quality gates & logs
 
-## Logs
+- **Gates**: `pnpm format` · `pnpm lint` · `pnpm tsc --noEmit` · `pnpm test`.
+  `.githooks/pre-commit` runs Biome, TypeScript, and Vitest automatically.
+- **Logs**: structured pino JSON lines on stdout stamped with the build's short
+  `GIT_SHA`. Never logs emails, link codes, keys, cookies, or sealed trip
+  content. Client errors report via `reportClientErrorAction` with code
+  segments masked (`lib/report.ts`).
 
-JSON lines on stdout (pino, `LOG_LEVEL`), the build's commit on each. In
-production Next's own output and uncaught errors go through the same logger;
-request failures carry route template and digest; a phone that breaks
-reports name, message, stack and a masked path through one server action. No
-line carries an email, a link code, a key, or anything from a sealed trip.
+## Deployment & build verification
 
-## Verifying what runs
+Pushing to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+verifies lint/types/tests, builds and Sigstore-attests one `arm64` image to
+GHCR with `GIT_SHA` baked in (`lib/build.ts`, shown in the footer and
+`/privacy`), copies `docker-compose.yml` + a rendered `.env` from the
+`oracle-cloud` GitHub environment, and runs `docker compose up -d --wait app`.
 
-The promise on `/privacy` rests on the code the server serves to the phone.
-`.github/workflows/ci.yml` builds every image from one commit, bakes it in
-(`GIT_SHA`, shown in the footer) and signs a Sigstore provenance attestation.
-A member writes to `CONTACT_EMAIL` naming the footer's build and gets the
-source for that commit and the attestation
-(`gh attestation verify oci://ghcr.io/pungoyal/souvenir:<sha> --owner pungoyal`).
-Verification is on request, not public, so the repository can be private.
+Verify any attested build:
 
-## Quality gates
+```sh
+gh attestation verify oci://ghcr.io/pungoyal/souvenir:<sha> --owner pungoyal
+```
 
-`pnpm test` · `pnpm lint` · `pnpm tsc --noEmit`. Pre-commit runs all three;
-CI runs them, builds an arm64 image to GHCR, and deploys. `pnpm lingo:gen`
-compiles `lingo.yaml` (`dev` and `build` run it).
-
-## Deployment
-
-Pushing to `main` deploys (`.github/workflows/ci.yml`): CI builds one arm64
-image, pushes it to GHCR tagged with the commit sha, copies
-`docker-compose.yml` and a rendered `.env` to the server, and runs
-`docker compose up -d --wait` there. The deploy fails unless migrations
-apply and the app's healthcheck passes. Running the workflow by hand on
-`main` redeploys, which is how a changed variable reaches the server.
-
-Everything comes from a GitHub environment named `oracle-cloud`:
-
-| Kind         | Name                          | Value                                     |
-| ------------ | ----------------------------- | ----------------------------------------- |
-| var          | `SSH_HOST`, `SSH_USER`        | where to deploy                           |
-| var          | `SSH_PORT`                    | optional, defaults to 22                  |
-| var          | `SSH_KNOWN_HOSTS`             | output of `ssh-keyscan <host>`            |
-| var          | `DEPLOY_DIR`                  | directory on the server; must exist       |
-| secret       | `SSH_PRIVATE_KEY`             | key for `SSH_USER`                        |
-| var / secret | every name in the `.env` step | the server's `.env`; a blank one is unset |
-
-The server needs Docker, `DEPLOY_DIR`, and a reverse proxy pointed at
-`souvenir:3000` on the `DOCKER_NETWORK` network.
-
-Every release follows [`docs/launch/deploy-checklist.md`](docs/launch/deploy-checklist.md).
-Console scripts run from the image, in `DEPLOY_DIR`:
+Operational console scripts (run in `DEPLOY_DIR`):
 
 ```sh
 docker compose run --rm migrate node scripts/stats.ts
@@ -237,11 +181,13 @@ docker compose run --rm migrate node scripts/recovery-link.ts "<member>"
 docker compose run --rm -v "$PWD/clips:/app/clips" migrate node scripts/speech-check.ts
 ```
 
+Follow [`docs/launch/deploy-checklist.md`](docs/launch/deploy-checklist.md) for
+migrations and environment changes.
+
 ## Documents
 
-- [`AGENTS.md`](AGENTS.md): the rules of the codebase.
-- [`docs/private-trips.md`](docs/private-trips.md): the encryption design.
-- [`docs/gtm.md`](docs/gtm.md): go-to-market plan and numbers;
-  [`docs/launch/`](docs/launch/): deploy checklist and launch copy;
-  [`docs/research/`](docs/research/): the research behind the plan.
-- [`docs/ideas.md`](docs/ideas.md): the shelf.
+- [`AGENTS.md`](AGENTS.md) — codebase architecture, invariants, and rules.
+- [`docs/private-trips.md`](docs/private-trips.md) — end-to-end encryption specification.
+- [`docs/launch/deploy-checklist.md`](docs/launch/deploy-checklist.md) — release and domain checklist.
+- [`docs/gtm.md`](docs/gtm.md), [`docs/launch/`](docs/launch/), [`docs/research/`](docs/research/) — go-to-market strategy and research.
+- [`docs/ideas.md`](docs/ideas.md) — future ideas shelf.
