@@ -10,10 +10,10 @@ export const metadata: Metadata = { title: "Terms" };
  */
 export default function TermsPage() {
   return (
-    <article className="prose mx-auto max-w-2xl">
+    <article className="mx-auto max-w-2xl">
       <p className="eyebrow">Terms of use</p>
-      <h1 className="display text-[28px] font-bold leading-tight">The terms</h1>
-      <p className="text-sm text-soft">Last updated 22 August 2026.</p>
+      <h1 className="display mt-1 text-[30px] font-semibold leading-tight">The terms</h1>
+      <p className="mono mt-1 text-xs text-soft">Last updated 22 August 2026.</p>
 
       <Section title="1. What Souvenir is">
         Souvenir ("the app", "we") is a private game and organiser for groups of friends travelling
@@ -100,7 +100,7 @@ export default function TermsPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-6">
-      <h2 className="display text-xl font-bold">{title}</h2>
+      <h2 className="display text-xl font-semibold">{title}</h2>
       <p className="mt-1 text-sm leading-relaxed">{children}</p>
     </section>
   );

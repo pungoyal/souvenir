@@ -91,21 +91,19 @@ export default async function SignInPage({
           }}
         >
           <input type="hidden" name="next" value={next} />
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-sun-deep">
-            Dev login — local only
-          </p>
+          <p className="eyebrow text-sun-deep!">Dev login — local only</p>
           <input
             name="email"
             type="email"
             required
             placeholder="you@example.com"
-            className="w-full rounded-md border border-line bg-paper px-3 py-2 text-sm"
+            className="field bg-paper text-sm"
           />
           <input
             name="name"
             type="text"
             placeholder="Display name"
-            className="w-full rounded-md border border-line bg-paper px-3 py-2 text-sm"
+            className="field bg-paper text-sm"
           />
           <button type="submit" className="btn btn-line w-full py-2 text-sm">
             Sign in as this person

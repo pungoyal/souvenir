@@ -30,11 +30,16 @@ export function CallsPage({ tab, starterTrip }: { tab: Tab; starterTrip: Starter
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h1 className="display text-[28px] font-bold">Calls</h1>
-        <span className="text-[13px] text-soft">Up to {maxStakePies} stamps a call</span>
+        <h1 className="display text-[30px] font-semibold leading-none">Calls</h1>
+        <span className="mono rounded-md border border-line bg-well px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-soft">
+          Cap {maxStakePies} stamps
+        </span>
       </div>
 
-      <nav aria-label="Predictions" className="grid grid-cols-3 gap-1 rounded-2xl bg-line p-1">
+      <nav
+        aria-label="Predictions"
+        className="grid grid-cols-3 gap-1 rounded-[10px] border border-line bg-well p-1"
+      >
         {tabs.map((x) => (
           <Link
             key={x.key}
@@ -42,12 +47,12 @@ export function CallsPage({ tab, starterTrip }: { tab: Tab; starterTrip: Starter
             replace
             scroll={false}
             aria-current={tab === x.key ? "page" : undefined}
-            className={`flex h-11 items-center justify-center rounded-xl font-semibold ${
-              tab === x.key ? "bg-surface" : "text-soft hover:text-ink"
+            className={`flex h-10 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
+              tab === x.key ? "bg-surface text-ink shadow-xs" : "text-soft hover:text-ink"
             }`}
           >
             {x.label}
-            {x.count > 0 && <span className="mono ml-1.5">· {x.count}</span>}
+            {x.count > 0 && <span className="mono ml-1.5 text-xs">· {x.count}</span>}
           </Link>
         ))}
       </nav>
@@ -75,7 +80,7 @@ export function CallsPage({ tab, starterTrip }: { tab: Tab; starterTrip: Starter
 
       {tab === "open" && drafts.length > 0 && (
         <section className="mt-2 flex flex-col gap-1">
-          <h2 className="display text-xl font-bold">{t.startersHeading}</h2>
+          <h2 className="display text-xl font-semibold">{t.startersHeading}</h2>
           <p className="text-sm text-soft">{t.startersSub}</p>
           <Starters tripId={tripId} drafts={drafts} />
         </section>

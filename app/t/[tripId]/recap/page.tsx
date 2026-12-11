@@ -7,11 +7,20 @@ import { placeOf, tripPhase, tripToday } from "@/lib/trips";
 export default async function RecapRoute({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
   const { trip } = await requireTrip(tripId);
-  const over = tripPhase(trip, tripToday(trip)) === "after";
-  const eyebrow = `${over ? "The season is over" : "The season so far"} · ${placeOf(trip)}`;
+  const today = tripToday(trip);
+  const over = tripPhase(trip, today) === "after";
+  const place = placeOf(trip);
+  const year = (trip.startsOn ?? today).slice(0, 4);
+  const eyebrow = `${over ? "The season is over" : "The season so far"} · ${place}`;
   return (
     <Sealed>
-      <RecapPage eyebrow={eyebrow} minResolved={env.RANKED_MIN_RESOLVED} />
+      <RecapPage
+        eyebrow={eyebrow}
+        place={place}
+        year={year}
+        over={over}
+        minResolved={env.RANKED_MIN_RESOLVED}
+      />
     </Sealed>
   );
 }

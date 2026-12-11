@@ -21,10 +21,8 @@ import { EmptyState, tone } from "./ui";
 import { useAct } from "./use-act";
 
 /**
- * The /bills page below the heading: who's up and down, the shortest way to settle, and every
- * bill on the record. Real money, never the pie ledger, and sealed: each bill is a `bill.rev`
- * event. With a rate for the day the trip settles in the home currency (foreign spending at that
- * rate plus the forex charge, lib/fx); without one, each currency settles on its own.
+ * The /bills page below the heading: calm, exact multi-currency ledger visually distinct from
+ * playful stamps. Each bill is a sealed `bill.rev` event.
  */
 export function Bills({
   currencies,
@@ -50,6 +48,7 @@ export function Bills({
   const comments = billComments(state, people);
   const mine = myMoney(state, people, meId, currencies, rate);
   const who = (m: Person, you = "You") => (m.id === meId ? you : firstName(m));
+  const mySettlement = settlement?.nets.find((n) => n.member.id === meId) ?? null;
 
   /** "X paid Y back" — a settlement bill, so replay cancels the debt. */
   const settle = (from: Person, to: Person, currency: Currency, amountC: number, onDate: string) =>
@@ -101,20 +100,22 @@ export function Bills({
     transfer: { fromId: string; toId: string; from: Person; to: Person; amountC: number },
     currency: Currency,
   ) => (
-    <li key={`${transfer.fromId}-${transfer.toId}`} className="flex items-center gap-3 px-4 py-2.5">
-      <Avatar member={transfer.from} size={36} />
+    <li key={`${transfer.fromId}-${transfer.toId}`} className="flex items-center gap-3 px-4 py-3">
+      <Avatar member={transfer.from} size={34} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">
+        <span className="block truncate text-sm font-semibold">
           {who(transfer.from)} {transfer.from.id === meId ? "pay" : "pays"}{" "}
           {who(transfer.to, "you")}
         </span>
-        <span className="mono block text-sm text-soft">{fmtMoney(currency, transfer.amountC)}</span>
+        <span className="mono block text-sm font-bold text-ink">
+          {fmtMoney(currency, transfer.amountC)}
+        </span>
       </span>
       <button
         type="button"
         disabled={pending}
         onClick={() => recordTransfer(transfer.from, transfer.to, currency, transfer.amountC)}
-        className="btn btn-line shrink-0 px-3 text-sm"
+        className="btn btn-line min-h-10 shrink-0 px-3 text-xs"
       >
         Mark paid
       </button>
@@ -122,24 +123,40 @@ export function Bills({
   );
 
   return (
-    <div className="mt-4 grid gap-5">
-      <section className="flex flex-col gap-4 rounded-3xl bg-night p-5 text-white">
+    <div className="mt-4 grid gap-4">
+      <section className="flex flex-col gap-3.5 rounded-[14px] border border-line border-t-2 border-t-up bg-ledger p-4">
         {mine.length === 0 ? (
           <div>
-            <p className="display text-[28px] font-bold leading-tight">You're square.</p>
-            <p className="mt-1 text-sm text-night-soft">
+            <p className="eyebrow">Your net balance</p>
+            <p className="mono mt-1 text-[32px] font-bold leading-none text-up">
+              You&apos;re square.
+            </p>
+            <p className="mt-1.5 text-sm text-soft">
               {bills.length === 0 ? t.billsEmptySub : "Nothing for you to pay or collect."}
             </p>
           </div>
         ) : (
-          mine.map((m) => (
-            <div key={m.currency}>
-              <p className="text-sm text-night-soft">{m.netC > 0 ? "You're owed" : "You owe"}</p>
-              <p className="display text-[40px] font-bold leading-none">
-                {fmtMoney(m.currency, Math.abs(m.netC))}
+          <div className="flex flex-col gap-2">
+            <p className="eyebrow">
+              Your net balance
+              {settlement && ` · settled in ${settlement.home.toUpperCase()}`}
+            </p>
+            {mine.map((m) => (
+              <div key={m.currency}>
+                <p className={`mono text-[34px] font-bold leading-none ${tone(m.netC)}`}>
+                  {m.netC > 0 ? "Owed " : "Owe "}
+                  {fmtMoney(m.currency, Math.abs(m.netC))}
+                </p>
+              </div>
+            ))}
+            {settlement && mySettlement && mySettlement.foreignC !== 0 && (
+              <p className="mono text-xs text-soft">
+                {fmtMoney(settlement.rate.from, mySettlement.foreignC, { sign: true })} abroad
+                {mySettlement.homeC !== 0 &&
+                  ` · ${fmtMoney(settlement.home, mySettlement.homeC, { sign: true })} at home`}
               </p>
-            </div>
-          ))
+            )}
+          </div>
         )}
         <div className="grid grid-cols-2 gap-2">
           <button
@@ -149,9 +166,9 @@ export function Bills({
               setPaying(false);
               setEditingId(null);
             }}
-            className="btn btn-sun h-12"
+            className="btn btn-ink h-11 text-sm"
           >
-            Add a bill
+            + Add a bill
           </button>
           <button
             type="button"
@@ -159,7 +176,7 @@ export function Bills({
               setPaying(true);
               setAdding(false);
             }}
-            className="btn h-12 border-[1.5px] border-night-line text-white"
+            className="btn btn-line h-11 text-sm"
           >
             Someone paid
           </button>
@@ -182,13 +199,64 @@ export function Bills({
       )}
 
       {settlement && settlement.plan.length > 0 && (
-        <section>
-          <h2 className="display text-xl font-bold">Settle up</h2>
-          <ul className="card list mt-2">
+        <section className="card overflow-hidden">
+          <div className="flex items-baseline justify-between gap-2 border-b border-line px-4 py-3">
+            <h2 className="display text-xl font-semibold">Settle up</h2>
+            <span className="eyebrow">
+              {settlement.plan.length}{" "}
+              {settlement.plan.length === 1 ? "transfer clears all" : "transfers clear all"}
+            </span>
+          </div>
+          <ul className="list">
             {mineFirst(settlement.plan, meId).map((transfer) =>
               transferRow(transfer, settlement.home),
             )}
           </ul>
+          <details className="group border-t border-line bg-well/55 px-4">
+            <summary className="mono flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-2 text-[11px] text-soft [&::-webkit-details-marker]:hidden">
+              <span>
+                {fmtRate(settlement.rate)} ({fmtDate(settlement.rate.asOf)}) +{" "}
+                {FX_SURCHARGE_BPS / 100}% forex charge · How this works
+              </span>
+              <span aria-hidden className="shrink-0 transition-transform group-open:rotate-180">
+                ▾
+              </span>
+            </summary>
+            <div className="border-t border-line py-3">
+              <p className="text-xs text-soft">{note}</p>
+              {settlement.nets.length === 0 ? (
+                <p className="mt-2 text-xs text-soft">{t.allSquare}</p>
+              ) : (
+                <ul className="mt-3 grid gap-2">
+                  {settlement.nets.map((n) => (
+                    <li key={n.member.id} className="text-xs">
+                      <div className="flex items-center gap-2">
+                        <Avatar member={n.member} size={20} />
+                        <span className="truncate font-medium">
+                          {n.member.id === meId ? "You" : n.member.name}
+                        </span>
+                        <span className={`mono ml-auto font-bold ${tone(n.netC)}`}>
+                          {fmtMoney(settlement.home, n.netC, { sign: true })}
+                        </span>
+                      </div>
+                      {n.foreignC !== 0 && (
+                        <p className="mono pl-7 text-[11px] text-soft">
+                          {n.homeC !== 0 &&
+                            `${fmtMoney(settlement.home, n.homeC, { sign: true })} at home · `}
+                          {fmtMoney(settlement.rate.from, n.foreignC, { sign: true })} there ≈{" "}
+                          {fmtMoney(settlement.home, n.foreignHomeC, { sign: true })}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-3 text-[11px] text-soft">
+                Paying in {CURRENCY_INFO[settlement.rate.from].name} instead? Record it with Someone
+                paid and the balance follows.
+              </p>
+            </div>
+          </details>
         </section>
       )}
 
@@ -196,91 +264,56 @@ export function Bills({
         balances.map(
           (b) =>
             b.plan.length > 0 && (
-              <section key={b.currency}>
-                <h2 className="display text-xl font-bold">
-                  Settle up{balances.length > 1 && ` · ${CURRENCY_INFO[b.currency].name}`}
-                </h2>
-                <ul className="card list mt-2">
+              <section key={b.currency} className="card overflow-hidden">
+                <div className="flex items-baseline justify-between gap-2 border-b border-line px-4 py-3">
+                  <h2 className="display text-xl font-semibold">
+                    Settle up{balances.length > 1 && ` · ${CURRENCY_INFO[b.currency].name}`}
+                  </h2>
+                  <span className="eyebrow">
+                    {b.plan.length} {b.plan.length === 1 ? "transfer" : "transfers"}
+                  </span>
+                </div>
+                <ul className="list">
                   {mineFirst(b.plan, meId).map((transfer) => transferRow(transfer, b.currency))}
                 </ul>
               </section>
             ),
         )}
 
-      {bills.length > 0 && (
+      {bills.length > 0 && (!settlement || settlement.plan.length === 0) && (
         <details className="card group px-4">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
             How this was worked out
-            <span aria-hidden className="text-soft group-open:rotate-180">
-              ⌄
+            <span aria-hidden className="text-soft transition-transform group-open:rotate-180">
+              ▾
             </span>
           </summary>
           <div className="border-t border-line py-3">
-            <p className="text-sm text-soft">{note}</p>
-            {settlement ? (
-              <>
-                {settlement.nets.length === 0 ? (
-                  <p className="mt-2 text-sm text-soft">{t.allSquare}</p>
+            <p className="text-xs text-soft">{note}</p>
+            {balances.map((b) => (
+              <div key={b.currency} className="mt-3">
+                <p className="eyebrow">
+                  {CURRENCY_SYMBOL[b.currency]} {CURRENCY_INFO[b.currency].name}
+                </p>
+                {b.nets.length === 0 ? (
+                  <p className="mt-1 text-xs text-soft">{t.allSquare}</p>
                 ) : (
-                  <ul className="mt-3 grid gap-2">
-                    {settlement.nets.map((n) => (
-                      <li key={n.member.id} className="text-sm">
-                        <div className="flex items-center gap-2">
-                          <Avatar member={n.member} size={22} />
-                          <span className="truncate">
-                            {n.member.id === meId ? "You" : n.member.name}
-                          </span>
-                          <span className={`mono ml-auto font-bold ${tone(n.netC)}`}>
-                            {fmtMoney(settlement.home, n.netC, { sign: true })}
-                          </span>
-                        </div>
-                        {n.foreignC !== 0 && (
-                          <p className="mono pl-[30px] text-xs text-soft">
-                            {n.homeC !== 0 &&
-                              `${fmtMoney(settlement.home, n.homeC, { sign: true })} at home · `}
-                            {fmtMoney(settlement.rate.from, n.foreignC, { sign: true })} there ≈{" "}
-                            {fmtMoney(settlement.home, n.foreignHomeC, { sign: true })}
-                          </p>
-                        )}
+                  <ul className="mt-2 grid gap-2">
+                    {b.nets.map(({ member, netC }) => (
+                      <li key={member.id} className="flex items-center gap-2 text-xs">
+                        <Avatar member={member} size={20} />
+                        <span className="truncate font-medium">
+                          {member.id === meId ? "You" : member.name}
+                        </span>
+                        <span className={`mono ml-auto font-bold ${tone(netC)}`}>
+                          {fmtMoney(b.currency, netC, { sign: true })}
+                        </span>
                       </li>
                     ))}
                   </ul>
                 )}
-
-                <p className="mt-3 text-xs text-soft">
-                  {fmtRate(settlement.rate)} on {fmtDate(settlement.rate.asOf)}, plus a{" "}
-                  {FX_SURCHARGE_BPS / 100}% forex charge on everything spent in{" "}
-                  {CURRENCY_INFO[settlement.rate.from].name}. Paying in{" "}
-                  {CURRENCY_INFO[settlement.rate.from].name} instead? Record it with Someone paid
-                  and the balance follows.
-                </p>
-              </>
-            ) : (
-              balances.map((b) => (
-                <div key={b.currency} className="mt-3">
-                  <p className="eyebrow">
-                    {CURRENCY_SYMBOL[b.currency]} {CURRENCY_INFO[b.currency].name}
-                  </p>
-                  {b.nets.length === 0 ? (
-                    <p className="mt-1 text-sm text-soft">{t.allSquare}</p>
-                  ) : (
-                    <ul className="mt-2 grid gap-2">
-                      {b.nets.map(({ member, netC }) => (
-                        <li key={member.id} className="flex items-center gap-2 text-sm">
-                          <Avatar member={member} size={24} />
-                          <span className="truncate">
-                            {member.id === meId ? "You" : member.name}
-                          </span>
-                          <span className={`mono ml-auto font-bold ${tone(netC)}`}>
-                            {fmtMoney(b.currency, netC, { sign: true })}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ))
-            )}
+              </div>
+            ))}
           </div>
         </details>
       )}
@@ -290,8 +323,13 @@ export function Bills({
       ) : (
         [...byDate].map(([onDate, dayBills]) => (
           <section key={onDate}>
-            <h2 className="display text-xl font-bold">{fmtDate(onDate)}</h2>
-            <ul className="mt-2 card list">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="display text-xl font-semibold">{fmtDate(onDate)}</h2>
+              <span className="eyebrow">
+                {dayBills.length} {dayBills.length === 1 ? "entry" : "entries"}
+              </span>
+            </div>
+            <ul className="card list mt-2 overflow-hidden">
               {dayBills.map((bill) =>
                 editingId === bill.id ? (
                   <li key={bill.id} className="p-2">
@@ -307,16 +345,16 @@ export function Bills({
                       type="button"
                       onClick={() => setOpenId(openId === bill.id ? null : bill.id)}
                       aria-expanded={openId === bill.id}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-paper/60"
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-well/45"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">
+                        <p className="truncate text-sm font-semibold">
                           {billLabel(bill, meId)}
                           {bill.editedAt && (
                             <span className="ml-1.5 text-xs font-normal text-soft">edited</span>
                           )}
                         </p>
-                        <p className="truncate text-xs text-soft">
+                        <p className="mt-0.5 truncate text-xs text-soft">
                           {bill.kind === "settlement"
                             ? "payment"
                             : `${bill.entries
@@ -325,23 +363,23 @@ export function Bills({
                                 .join(" & ")} paid · split ${
                                 bill.entries.filter((e) => e.participant).length
                               } ways`}
+                          {(comments[bill.id]?.length ?? 0) > 0 &&
+                            ` · ${comments[bill.id].length} ${
+                              comments[bill.id].length === 1 ? "comment" : "comments"
+                            }`}
                         </p>
                       </div>
-                      {(comments[bill.id]?.length ?? 0) > 0 && (
-                        <span className="whitespace-nowrap text-xs text-soft">
-                          {comments[bill.id].length} comment
-                          {comments[bill.id].length === 1 ? "" : "s"}
-                        </span>
-                      )}
-                      <span className="mono font-bold">{fmtMoney(bill.currency, bill.totalC)}</span>
+                      <span className="mono shrink-0 text-sm font-bold">
+                        {fmtMoney(bill.currency, bill.totalC)}
+                      </span>
                     </button>
                     {openId === bill.id && (
-                      <div className="border-t border-dashed border-line px-4 py-3 text-sm">
-                        <ul className="grid gap-1">
+                      <div className="border-t border-dashed border-line bg-well/30 px-4 py-3 text-sm">
+                        <ul className="grid gap-1.5">
                           {bill.entries.map((e) => (
                             <li key={e.member.id} className="flex items-center gap-2">
                               <Avatar member={e.member} size={20} />
-                              <span className="truncate">{who(e.member)}</span>
+                              <span className="truncate text-xs font-medium">{who(e.member)}</span>
                               <span className="mono ml-auto text-xs text-soft">
                                 {e.paidC > 0 && `paid ${fmtMoney(bill.currency, e.paidC)}`}
                                 {e.paidC > 0 && e.owedC > 0 && " · "}
@@ -350,13 +388,13 @@ export function Bills({
                             </li>
                           ))}
                         </ul>
-                        <p className="mt-2 text-xs text-soft">
+                        <p className="mt-2.5 text-xs text-soft">
                           added by {who(bill.createdBy, "you")} {timeAgo(bill.createdAt)}
                           {bill.editedBy &&
                             bill.editedAt &&
                             ` · edited by ${who(bill.editedBy, "you")} ${timeAgo(bill.editedAt)}`}
                         </p>
-                        <div className="mt-2 flex items-center gap-2">
+                        <div className="mt-2.5 flex items-center gap-2">
                           {bill.kind === "expense" && (
                             <button
                               type="button"
@@ -365,7 +403,7 @@ export function Bills({
                                 setEditingId(bill.id);
                                 setAdding(false);
                               }}
-                              className="btn btn-line px-2.5 py-1 text-xs"
+                              className="btn btn-line min-h-9 px-3 text-xs"
                             >
                               Edit
                             </button>
@@ -374,7 +412,7 @@ export function Bills({
                             type="button"
                             disabled={pending}
                             onClick={() => remove(bill)}
-                            className="btn btn-link px-2.5 py-1 text-xs text-no-deep"
+                            className="btn btn-link min-h-9 px-2.5 text-xs text-no-deep"
                           >
                             Delete
                           </button>
@@ -410,7 +448,7 @@ export function Bills({
       )}
 
       {error && <p className="text-sm font-semibold text-no-deep">{error}</p>}
-      {pending && <p className="text-sm text-soft">{t.recording}</p>}
+      {pending && <p className="text-xs text-soft">{t.recording}</p>}
     </div>
   );
 }
@@ -444,8 +482,7 @@ function PaymentForm({
   const [onDate, setOnDate] = useState(todayLocal());
 
   const amountC = parseAmount(amountText);
-  const select =
-    "rounded-md border border-line bg-surface px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink";
+  const select = "field w-auto min-h-10 py-1.5 text-sm";
   const memberSelect = (value: string, onChange: (id: string) => void, label: string) => (
     <select
       value={value}
@@ -463,7 +500,7 @@ function PaymentForm({
 
   return (
     <div className="card p-4">
-      <h3 className="display text-xl font-bold">Record a payment</h3>
+      <h3 className="display text-xl font-semibold">Record a payment</h3>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {memberSelect(payerId, setPayerId, "Who paid")}
         <span className="text-soft">paid</span>
@@ -491,7 +528,7 @@ function PaymentForm({
           inputMode="decimal"
           placeholder="0"
           aria-label="Amount paid back"
-          className="mono w-28 rounded-md border border-line bg-surface px-2 py-1.5 font-bold focus:outline-none focus:ring-2 focus:ring-ink"
+          className="field mono w-28 min-h-10 py-1.5 font-bold"
         />
         <input
           type="date"
@@ -511,7 +548,7 @@ function PaymentForm({
             const receiver = members.find((m) => m.id === receiverId);
             if (payer && receiver && amountC) onRecord(payer, receiver, currency, amountC, onDate);
           }}
-          className="btn btn-ink display px-4 py-2 text-base font-bold"
+          className="btn btn-ink px-4 text-sm"
         >
           Record
         </button>
@@ -519,7 +556,7 @@ function PaymentForm({
           type="button"
           disabled={pending}
           onClick={onCancel}
-          className="btn btn-link px-3 py-2 text-sm text-soft"
+          className="btn btn-link px-3 text-sm text-soft"
         >
           Cancel
         </button>

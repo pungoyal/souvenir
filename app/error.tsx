@@ -32,7 +32,7 @@ export default function ErrorPage({
   return (
     <div className="card mx-auto max-w-md p-6">
       <p className="eyebrow">{stale ? "New version" : "Something went wrong"}</p>
-      <h1 className="display text-3xl font-bold">
+      <h1 className="display mt-1 text-[30px] font-semibold leading-tight">
         {stale ? "Souvenir updated" : "This page broke"}
       </h1>
       <p className="mt-2 text-sm text-soft">

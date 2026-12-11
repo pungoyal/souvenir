@@ -46,7 +46,7 @@ crude roast outside the opt-in "unhinged" lingo; never roast a money error;
 group of 4–10 with one planner, going to Thailand / Vietnam / Bali / Sri
 Lanka / Dubai / Goa within 8 weeks. Entry persona is **the planner**.
 
-**Second ring:** the same groups' domestic trips (one currency, no talk tab).
+**Second ring:** the same groups' domestic trips (one currency, no interpreter pill).
 **Third ring (after day 90):** English-speaking groups anywhere; only the
 marketing is Indian.
 

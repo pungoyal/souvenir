@@ -22,8 +22,7 @@ import {
 import { useKeyring, useTripKey } from "./keyring";
 import { useAct } from "./use-act";
 
-const field =
-  "mt-1 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ink";
+const field = "field mt-1 text-sm";
 const label = "block eyebrow";
 
 export interface TripFormInitial {
@@ -255,7 +254,7 @@ export function TripForm({
         type="button"
         onClick={submit}
         disabled={pending || name.trim().length < MIN_TRIP_NAME}
-        className="btn btn-ink display block w-full py-3 text-lg font-bold"
+        className="btn btn-ink h-12 w-full text-sm font-bold"
       >
         {pending ? "One moment…" : initial ? "Save" : "Open the trip"}
       </button>

@@ -24,7 +24,7 @@ import { SideChip } from "./side-chip";
 import { useOpenTrip } from "./trip-store";
 import { BackLink, tone } from "./ui";
 
-const heading = "display text-xl font-bold";
+const heading = "display text-xl font-semibold";
 const row = "flex items-center gap-3 px-4 py-2.5 text-sm";
 const rowLink = "min-w-0 flex-1 font-semibold hover:underline";
 
@@ -68,7 +68,9 @@ export function MemberPage({
       <div className="flex flex-wrap items-center gap-4">
         <Avatar member={member} size={56} />
         <div className="min-w-48 flex-1">
-          <h1 className="display break-words text-[28px] font-bold leading-tight">{member.name}</h1>
+          <h1 className="display break-words text-[30px] font-semibold leading-tight">
+            {member.name}
+          </h1>
           <p className="text-sm text-soft">
             On the trip since {fmtDate(member.joinedAt)}
             {member.role === "organiser" && " · organiser"}
@@ -163,7 +165,10 @@ export function MemberPage({
         <section className="mt-7">
           <div className="flex items-baseline gap-3">
             <h2 className={heading}>Bills</h2>
-            <Link href={routes.bills(tripId)} className="text-xs text-up hover:underline">
+            <Link
+              href={routes.bills(tripId)}
+              className="text-xs font-semibold text-link hover:underline"
+            >
               Settle up
             </Link>
           </div>
@@ -266,7 +271,7 @@ export function MemberPage({
         <div className="mt-3 card">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-line text-left text-[11px] uppercase tracking-wider text-soft">
+              <tr className="eyebrow border-b border-line text-left">
                 <th className="hidden px-4 py-2 sm:table-cell">When</th>
                 <th className="px-3 py-2 sm:px-2">What</th>
                 <th className="px-2 py-2 text-right">Stamps</th>
@@ -289,7 +294,7 @@ export function MemberPage({
                         {" — "}
                         <Link
                           href={routes.market(tripId, item.market.id)}
-                          className="text-up hover:underline"
+                          className="text-link hover:underline"
                         >
                           {item.market.question}
                         </Link>
@@ -347,7 +352,7 @@ function Stat({
 }) {
   return (
     <div className={`card px-3 py-2 ${wide ? "col-span-2 sm:col-span-1" : ""}`}>
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-soft">{label}</p>
+      <p className="eyebrow text-[10px]!">{label}</p>
       <p
         className={`mono mt-0.5 text-lg font-bold ${
           tone === "up" ? "text-up" : tone === "down" ? "text-no-deep" : ""

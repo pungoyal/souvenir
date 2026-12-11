@@ -140,8 +140,8 @@ hook manager): biome on staged files, tsc, full test suite.
   pool / stamp / points_; never _bet, wager, stake (as money), odds, payout,
   cash_. Code keeps `market/stake/settle*/amountC`. Don't half-rename either.
 - **The trip opens on Today.** Bottom tabs (`components/trip-nav.tsx`): Today
-  (`/t/[id]`), Calls (`/calls?tab=`), the interpreter, Money (`/bills`),
-  Group (`/members`). Today is `lib/today.ts` (`needsYou`, `myMoney`,
+  (`/t/[id]`), Calls (`/calls?tab=`), Money (`/bills`), Group (`/members`);
+  `/talk` opens from the header pill (`components/trip-header.tsx`) without tabs. Today is `lib/today.ts` (`needsYou`, `myMoney`,
   `standing`) plus `lib/trips` `tripClock`; its greeting is the destination's
   `Speaker.greeting`. There is no inbox tab: Activity (`/inbox`) is the full
   list and the only thing that moves the cursor. Colours are tokens in
@@ -282,7 +282,7 @@ hook manager): biome on staged files, tsc, full test suite.
   since that service is told a side and looks the language up itself.
   Which two languages is the trip's configuration, not code: `homeLanguage`
   and `destination` resolve through `lib/talk` `pairFor(trip)`, which returns
-  null — talk tab hidden — when there is nothing to interpret. The destination
+  null — interpreter header pill hidden — when there is nothing to interpret. The destination
   decides the voice, the prompt, and the foreign currency; `lib/trips`
   `tripConfig` derives that currency and drops it when it is the home one, so
   a domestic trip has one currency and no bill ever asks. A new destination is

@@ -23,11 +23,11 @@ export default async function TripsPage({
     <div className="mx-auto max-w-2xl">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="display text-[28px] font-bold leading-tight">{t.tripsTitle}</h1>
-          <p className="mt-1 text-sm text-soft">{t.tripsSub}</p>
+          <h1 className="display text-[30px] font-semibold leading-tight">{t.tripsTitle}</h1>
+          <p className="mt-0.5 text-sm text-soft">{t.tripsSub}</p>
         </div>
-        <Link href={routes.newTrip} className="btn btn-ink px-4">
-          New trip
+        <Link href={routes.newTrip} className="btn btn-ink min-h-10 px-4 text-sm">
+          + New trip
         </Link>
       </div>
 

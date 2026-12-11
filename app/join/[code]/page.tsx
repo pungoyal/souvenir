@@ -2,6 +2,7 @@ import Link from "next/link";
 import { JoinAsMember } from "@/components/join-as-member";
 import { JoinForm } from "@/components/join-form";
 import { JoinPreview } from "@/components/join-preview";
+import { Postmark } from "@/components/postmark";
 import { deadLink, SignedOutCard, SignedOutNotice } from "@/components/signed-out-card";
 import { SignInKeepingSecret } from "@/components/take-key";
 import { findInvite, tripFor, tripPreview } from "@/lib/data";
@@ -29,35 +30,38 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
   }
   const there = DESTINATIONS[preview.trip.destination];
   const place = there?.place ?? preview.trip.destination;
+  const year = (preview.trip.startsOn ?? String(new Date().getFullYear())).slice(0, 4);
   const seated = me ? await tripFor(me.id, invite.tripId) : null;
 
   return (
-    <SignedOutCard eyebrow="You've been invited">
-      <div className="mt-4 rounded-lg border border-line bg-surface p-4 text-left">
-        <p className="eyebrow">
-          {there?.flag} {place}
-        </p>
-        <p className="mt-1 text-sm text-soft">
-          {preview.organiser ? `${preview.organiser.name} saved you a seat. ` : ""}
-          {preview.memberCount} at the table
-          {preview.names.length > 0 && `: ${preview.names.join(", ")}`}
-          {preview.memberCount > preview.names.length && "…"}
-        </p>
+    <SignedOutCard eyebrow="You're invited to a sealed trip">
+      <div className="mt-4 rounded-[14px] border border-line bg-paper p-4 text-left">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="eyebrow">
+              {there?.flag} {place}
+            </p>
+            <p className="mt-1 text-xs text-soft">
+              {preview.organiser ? `${preview.organiser.name} saved you a seat · ` : ""}
+              {preview.memberCount} at the table
+              {preview.names.length > 0 && `: ${preview.names.join(", ")}`}
+              {preview.memberCount > preview.names.length && "…"}
+            </p>
+          </div>
+          <Postmark place={place} year={year} top="Seat" size={58} className="text-sun-deep" />
+        </div>
         <JoinPreview code={code} sealed={invite.preview} />
       </div>
-      <p className="mt-3 text-sm text-soft">
-        Call who shows up, who's late, who pays. Play-money stamps, real bragging rights.
-      </p>
 
       {me && seated ? (
         <>
-          <p className="mt-3 text-sm text-soft">You're already on this trip.</p>
+          <p className="mt-4 text-sm text-soft">You&apos;re already on this trip.</p>
           <JoinAsMember code={code} name={me.name} tripName={place} seated />
           <Link
             href={routes.trip(invite.tripId)}
-            className="mt-2 block text-sm text-link hover:underline"
+            className="mt-2 block text-sm font-semibold text-link hover:underline"
           >
-            Open the trip
+            Open the trip →
           </Link>
         </>
       ) : me ? (
@@ -78,6 +82,10 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
           </p>
         </>
       )}
+
+      <p className="mono mt-4 text-[11px] text-soft">
+        Free · Passkey sign-in · Readable only by your group
+      </p>
     </SignedOutCard>
   );
 }

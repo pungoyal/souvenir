@@ -15,10 +15,10 @@ export function Starters({ tripId, drafts }: { tripId: string; drafts: StarterDr
         <li key={d.key}>
           <Link
             href={`${routes.newMarket(tripId)}?q=${encodeURIComponent(d.question)}&c=${encodeURIComponent(d.criteria)}`}
-            className="card flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 font-semibold"
+            className="card flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:border-ink/40"
           >
-            <span>{d.question}</span>
-            <span aria-hidden className="text-xl leading-none">
+            <span className="display text-lg font-medium leading-snug">{d.question}</span>
+            <span aria-hidden className="mono text-lg leading-none text-soft">
               +
             </span>
           </Link>

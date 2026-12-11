@@ -12,8 +12,8 @@ import { ActError, useAct } from "./use-act";
 export function TermsNudge() {
   const { pending, error, act } = useAct("Try again.");
   return (
-    <div className="mx-auto mt-4 max-w-2xl px-5">
-      <div className="card flex flex-wrap items-center gap-x-4 gap-y-3 border-sun bg-sun-tint px-4 py-3">
+    <div className="mx-auto mt-4 max-w-2xl px-4 sm:px-5">
+      <div className="card flex flex-wrap items-center gap-x-4 gap-y-3 border-sun/40 bg-sun-tint px-4 py-3">
         <div className="min-w-64 flex-1">
           <p className="font-semibold">One tick before you carry on.</p>
           <p className="text-sm text-soft">

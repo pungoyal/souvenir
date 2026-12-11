@@ -40,8 +40,10 @@ export function ReactionBar({
           disabled={pending || (!open && !mine)}
           onClick={() => toggle(kind, !mine)}
           title={reactors.map((r) => r.name).join(", ")}
-          className={`rounded-md border px-3 py-1.5 text-sm font-semibold disabled:opacity-40 ${
-            mine ? "border-sun bg-sun-tint" : "border-line text-soft hover:bg-paper hover:text-ink"
+          className={`inline-flex min-h-9 items-center rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-40 ${
+            mine
+              ? "border-sun bg-sun-tint text-sun-deep"
+              : "border-line bg-surface text-soft hover:bg-well hover:text-ink"
           }`}
         >
           {mine ? activeLabel : label}
@@ -49,9 +51,9 @@ export function ReactionBar({
         </button>
         {count > 0 && (
           <span className="flex -space-x-1.5">
-            {reactors.map((r) => (
-              <span key={r.id} title={r.name}>
-                <Avatar member={r} size={20} />
+            {reactors.slice(0, 4).map((r) => (
+              <span key={r.id} title={r.name} className="rounded-full ring-1 ring-surface">
+                <Avatar member={r} size={18} />
               </span>
             ))}
           </span>
@@ -61,9 +63,9 @@ export function ReactionBar({
   };
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-      {button("upvote", upvoters, "👍 Upvote", "👍 Upvoted")}
-      {button("watch", watchers, "👁 Watch", "👁 Watching")}
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      {button("upvote", upvoters, "🔥 Upvote", "🔥 Upvoted")}
+      {button("watch", watchers, "👀 Watch", "👀 Watching")}
       {error && <p className="text-sm font-semibold text-no-deep">{error}</p>}
     </div>
   );

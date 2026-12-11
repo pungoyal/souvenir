@@ -2,92 +2,132 @@
 
 /* Plain @theme (not inline) so utilities reference variables the dark blocks can swap. */
 @theme {
-  /* Colorblind-safe duality: YES = blue, NO = burnt orange. */
-  --color-paper: #eef0f3;
-  --color-surface: #ffffff;
-  --color-ink: #12141a;
-  --color-soft: #565c6b;
-  --color-line: #dfe2e8;
-  /* Stays dark in both themes. */
-  --color-night: #12141a;
-  --color-night-soft: #c9cdd6;
-  --color-night-line: #2a2e38;
-  --color-sun: #ffc229;
-  --color-on-sun: #12141a;
-  --color-sun-tint: #fff4d1;
-  --color-sun-deep: #8a5a00;
-  --color-link: #1b45c0;
-  --color-up: #17703f;
-  --color-yes: #2456e6;
-  --color-yes-deep: #1b45c0;
-  --color-yes-tint: #e6ecfd;
-  --color-yes-press: #1b45c0;
-  --color-no: #c7410d;
-  --color-no-deep: #9a3209;
-  --color-no-tint: #fce9df;
-  --color-no-press: #9a3209;
+  --color-paper: #f6f2e9;
+  --color-surface: #fffdf8;
+  --color-well: #eae4d7;
+  --color-ledger: #efece4;
+  --color-ink: #1b1815;
+  --color-soft: #665e53;
+  --color-line: #e0d8c8;
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 1.5rem;
+  /* Stays dark in both themes (Talk, Recap trophy, Verdict Card). */
+  --color-night: #0e1015;
+  --color-night-card: #0e1015;
+  --color-night-surface: #171a22;
+  --color-night-ink: #f5f2eb;
+  --color-night-soft: #9b9ca8;
+  --color-night-line: #2b3140;
+  --color-night-sun: #ffb627;
+  --color-on-night-sun: #0e1015;
+  --color-night-up: #34d399;
+  --color-night-yes: #4d8bff;
+  --color-night-yes-soft: #a2c4ff;
+  --color-night-no: #ff5c35;
+  --color-night-no-soft: #ffa68f;
+
+  --color-sun: #e59b1a;
+  --color-on-sun: #1b1815;
+  --color-sun-tint: #fdf3dc;
+  --color-sun-deep: #8f5a00;
+
+  --color-link: #16399e;
+  --color-up: #166534;
+  --color-up-tint: #e7f4ec;
+
+  /* Colorblind-safe duality: YES = indigo, NO = terracotta. */
+  --color-yes: #1d4ed8;
+  --color-on-yes: #ffffff;
+  --color-yes-deep: #16399e;
+  --color-yes-tint: #e9effc;
+  --color-yes-press: #16399e;
+
+  --color-no: #c8431b;
+  --color-on-no: #ffffff;
+  --color-no-deep: #992f10;
+  --color-no-tint: #fcece6;
+  --color-no-press: #992f10;
+
+  --color-tab-active: #1b1815;
+  --color-pill: #1b1815;
+  --color-on-pill: #f5f2eb;
+  --color-pill-dot: #e59b1a;
+
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
 }
 
-/* Inline: next/font variables are set on <body>, not :root. */
+/* Inline: next/font variables live on <html> (:root) so these resolve everywhere. */
 @theme inline {
-  --font-display: var(--font-grotesk), system-ui, sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-grotesk), system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-/* Dark: chosen explicitly, or (below) the OS preference absent a choice. Deep text colors
-   lighten, tint backgrounds darken. */
 :root[data-theme="dark"] {
-  --color-paper: #0e1014;
-  --color-surface: #1a1d24;
-  --color-ink: #f1f2f5;
-  --color-soft: #a3a9b8;
-  --color-line: #2d313b;
-  --color-night: #262a34;
-  --color-night-soft: #c9cdd6;
-  --color-night-line: #3b404d;
-  --color-sun-tint: #3a2e0a;
-  --color-sun-deep: #ffd466;
-  --color-link: #a9bffa;
-  --color-up: #5fcb93;
-  --color-yes: #2f5fe8;
-  --color-yes-deep: #a9bffa;
-  --color-yes-tint: #1a2548;
-  --color-yes-press: #2450cc;
-  --color-no: #c7410d;
-  --color-no-deep: #f3a27e;
-  --color-no-tint: #3d1f12;
-  --color-no-press: #a8370b;
+  --color-paper: #0e1015;
+  --color-surface: #171a22;
+  --color-well: #202430;
+  --color-ledger: #141920;
+  --color-ink: #f5f2eb;
+  --color-soft: #9b9ca8;
+  --color-line: #2b3140;
+  --color-night-card: #171a22;
+  --color-sun: #ffb627;
+  --color-on-sun: #0e1015;
+  --color-sun-tint: #261f12;
+  --color-sun-deep: #ffd275;
+  --color-link: #a2c4ff;
+  --color-up: #34d399;
+  --color-up-tint: #10261e;
+  --color-yes: #4d8bff;
+  --color-on-yes: #0e1015;
+  --color-yes-deep: #a2c4ff;
+  --color-yes-tint: #162442;
+  --color-yes-press: #3b78eb;
+  --color-no: #ff5c35;
+  --color-on-no: #0e1015;
+  --color-no-deep: #ffa68f;
+  --color-no-tint: #381a14;
+  --color-no-press: #e54924;
+  --color-tab-active: #ffb627;
+  --color-pill: #ffb627;
+  --color-on-pill: #0e1015;
+  --color-pill-dot: #0e1015;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-paper: #0e1014;
-    --color-surface: #1a1d24;
-    --color-ink: #f1f2f5;
-    --color-soft: #a3a9b8;
-    --color-line: #2d313b;
-    --color-night: #262a34;
-    --color-night-soft: #c9cdd6;
-    --color-night-line: #3b404d;
-    --color-sun-tint: #3a2e0a;
-    --color-sun-deep: #ffd466;
-    --color-link: #a9bffa;
-    --color-up: #5fcb93;
-    --color-yes: #2f5fe8;
-    --color-yes-deep: #a9bffa;
-    --color-yes-tint: #1a2548;
-    --color-yes-press: #2450cc;
-    --color-no: #c7410d;
-    --color-no-deep: #f3a27e;
-    --color-no-tint: #3d1f12;
-    --color-no-press: #a8370b;
+    --color-paper: #0e1015;
+    --color-surface: #171a22;
+    --color-well: #202430;
+    --color-ledger: #141920;
+    --color-ink: #f5f2eb;
+    --color-soft: #9b9ca8;
+    --color-line: #2b3140;
+    --color-night-card: #171a22;
+    --color-sun: #ffb627;
+    --color-on-sun: #0e1015;
+    --color-sun-tint: #261f12;
+    --color-sun-deep: #ffd275;
+    --color-link: #a2c4ff;
+    --color-up: #34d399;
+    --color-up-tint: #10261e;
+    --color-yes: #4d8bff;
+    --color-on-yes: #0e1015;
+    --color-yes-deep: #a2c4ff;
+    --color-yes-tint: #162442;
+    --color-yes-press: #3b78eb;
+    --color-no: #ff5c35;
+    --color-on-no: #0e1015;
+    --color-no-deep: #ffa68f;
+    --color-no-tint: #381a14;
+    --color-no-press: #e54924;
+    --color-tab-active: #ffb627;
+    --color-pill: #ffb627;
+    --color-on-pill: #0e1015;
+    --color-pill-dot: #0e1015;
     color-scheme: dark;
   }
 }
@@ -95,103 +135,129 @@
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
-/* In the components layer, so a utility at the call site (a tint, a border) still wins. */
+/* Components layer so utilities at the call site still win. */
 @layer components {
-.display {
-  font-family: var(--font-display);
-  letter-spacing: -0.01em;
-}
+  .display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    font-optical-sizing: auto;
+  }
 
-/* Numbers: the heading face, with figures that line up in a column. */
-.mono {
-  font-family: var(--font-display);
-  font-variant-numeric: tabular-nums;
-}
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
 
-/* Structure only; size, padding and type stay utilities at the call site. */
-.card {
-  border: 1px solid transparent;
-  border-radius: 1.25rem;
-  background-color: var(--color-surface);
-}
+  .card {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
 
-.list > * + * {
-  border-top: 1px solid var(--color-line);
-}
+  .list > * + * {
+    border-top: 1px solid var(--color-line);
+  }
 
-/* Padding and type stay utilities at the call site; the 44px minimum height is here. */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  border-radius: 0.875rem;
-  font-weight: 700;
-  text-align: center;
-}
-.btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.btn-ink {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
-}
-.btn-ink:hover:not(:disabled) {
-  background-color: color-mix(in oklab, var(--color-ink) 86%, var(--color-paper));
-}
-.btn-sun {
-  background-color: var(--color-sun);
-  color: var(--color-on-sun);
-}
-.btn-sun:hover:not(:disabled) {
-  background-color: color-mix(in oklab, var(--color-sun) 88%, var(--color-on-sun));
-}
-.btn-yes {
-  background-color: var(--color-yes);
-  color: #fff;
-}
-.btn-yes:hover:not(:disabled) {
-  background-color: var(--color-yes-press);
-}
-.btn-no {
-  background-color: var(--color-no);
-  color: #fff;
-}
-.btn-no:hover:not(:disabled) {
-  background-color: var(--color-no-press);
-}
-.btn-line {
-  border: 1.5px solid var(--color-line);
-  background-color: var(--color-surface);
-  font-weight: 600;
-}
-.btn-line:hover:not(:disabled) {
-  background-color: color-mix(in oklab, var(--color-ink) 6%, var(--color-surface));
-}
-.btn-link {
-  min-height: 2.75rem;
-}
-.btn-link:hover:not(:disabled) {
-  text-decoration: underline;
-}
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-ink {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-ink:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-ink) 88%, var(--color-paper));
+  }
+  .btn-sun {
+    background-color: var(--color-sun);
+    color: var(--color-on-sun);
+  }
+  .btn-sun:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-sun) 88%, var(--color-on-sun));
+  }
+  .btn-yes {
+    background-color: var(--color-yes);
+    color: var(--color-on-yes);
+  }
+  .btn-yes:hover:not(:disabled) {
+    background-color: var(--color-yes-press);
+  }
+  .btn-no {
+    background-color: var(--color-no);
+    color: var(--color-on-no);
+  }
+  .btn-no:hover:not(:disabled) {
+    background-color: var(--color-no-press);
+  }
+  .btn-line {
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .btn-line:hover:not(:disabled) {
+    background-color: var(--color-well);
+  }
+  .btn-link {
+    min-height: 2.75rem;
+  }
+  .btn-link:hover:not(:disabled) {
+    text-decoration: underline;
+  }
 
-.field {
-  width: 100%;
-  min-height: 3rem;
-  border: 1.5px solid var(--color-line);
-  border-radius: 0.875rem;
-  background-color: var(--color-surface);
-  padding: 0.625rem 0.875rem;
-  font-size: 1rem;
-}
-.field::placeholder {
-  color: var(--color-soft);
-}
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    padding: 0.5rem 0.875rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+  .field::placeholder {
+    color: var(--color-soft);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-soft);
+  }
+
+  /* Individual `rotate` so Tailwind rotate-* utilities override instead of composing. */
+  .inked {
+    display: inline-block;
+    border: 2px solid currentColor;
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    box-shadow: inset 0 0 0 1px var(--color-surface), inset 0 0 0 2px currentColor;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    rotate: -5deg;
+  }
 }
 
 :focus-visible {
@@ -199,38 +265,13 @@ body {
   outline-offset: 2px;
 }
 
-/* iOS Safari zooms into fields under 16px. Unlayered, so it beats text-sm; larger fields
-   say so with text-lg!. */
+/* iOS Safari zooms into fields under 16px. Unlayered so it beats text-sm. */
 @media (pointer: coarse) {
   input,
   select,
   textarea {
     font-size: 1rem;
   }
-}
-
-@layer components {
-/* Small functional label above a heading, so navigation words stay findable. */
-.eyebrow {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-soft);
-}
-
-.inked {
-  display: inline-block;
-  border: 2px solid currentColor;
-  border-radius: 0.375rem;
-  padding: 0.0625rem 0.5rem;
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  transform: rotate(-4deg);
-}
 }
 
 .pool-fill {
@@ -243,12 +284,18 @@ body {
   }
 }
 
-/* Clear the trip's fixed bottom tabs. */
 body:has([data-trip-nav]) footer {
-  padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
-/* The theme toggle shows the right label without client state. */
+/* Paints the viewport obsidian in-flow so root security/terms banners stay visible above /talk. */
+body:has([data-talk-mode]) {
+  background-color: var(--color-night);
+}
+body:has([data-talk-mode]) footer {
+  display: none;
+}
+
 .dark-only {
   display: none;
 }

@@ -50,12 +50,24 @@ export default async function MembersPage({ params }: { params: Promise<{ tripId
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="display text-[28px] font-bold">{t.membersTitle}</h1>
-        {canInvite && (
-          <a href="#invite" className="btn btn-ink px-4">
-            Invite
-          </a>
-        )}
+        <h1 className="display text-[30px] font-semibold leading-none">{t.membersTitle}</h1>
+        <div className="flex items-center gap-2">
+          {canInvite && (
+            <a href="#invite" className="btn btn-line min-h-10 px-3.5 text-sm">
+              + Invite
+            </a>
+          )}
+          {canInvite && (
+            <Link
+              href={routes.settings(tripId)}
+              aria-label="Trip settings"
+              className="btn btn-line min-h-10 w-10 px-0 text-sm"
+              title="Trip settings"
+            >
+              ⚙
+            </Link>
+          )}
+        </div>
       </div>
 
       <Sealed>
@@ -224,7 +236,7 @@ function Section({
 }) {
   return (
     <section id={id} className="mt-6 scroll-mt-4">
-      <h2 className="display text-xl font-bold">{title}</h2>
+      <h2 className="display text-xl font-semibold">{title}</h2>
       {note && <p className="mt-0.5 text-[13px] text-soft">{note}</p>}
       {children}
     </section>

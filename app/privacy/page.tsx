@@ -11,8 +11,8 @@ export default function PrivacyPage() {
   return (
     <article className="mx-auto max-w-2xl">
       <p className="eyebrow">Privacy</p>
-      <h1 className="display text-[28px] font-bold leading-tight">Your trip is yours</h1>
-      <p className="text-sm text-soft">Last updated 6 October 2026.</p>
+      <h1 className="display mt-1 text-[30px] font-semibold leading-tight">Your trip is yours</h1>
+      <p className="mono mt-1 text-xs text-soft">Last updated 6 October 2026.</p>
 
       <Section title="In one paragraph">
         This is the privacy policy of Souvenir, at souvenir.vaari.dev. Everything your group writes
@@ -159,7 +159,7 @@ export default function PrivacyPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-6">
-      <h2 className="display text-xl font-bold">{title}</h2>
+      <h2 className="display text-xl font-semibold">{title}</h2>
       <div className="mt-1 text-sm leading-relaxed">{children}</div>
     </section>
   );

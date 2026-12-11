@@ -21,7 +21,7 @@ export default async function NewMarketPage({
   return (
     <div>
       <BackLink href={routes.calls(tripId)}>Calls</BackLink>
-      <h1 className="display text-[28px] font-bold leading-tight">{t.newTitle}</h1>
+      <h1 className="display mt-1 text-[30px] font-semibold leading-tight">{t.newTitle}</h1>
       <p className="mt-1 text-sm text-soft">
         One yes-or-no question, and exactly how you'll decide it. You're the one who resolves it.
         Everyone can put up to {trip.maxStakePies} stamps on either side.

@@ -42,7 +42,7 @@ export function SeatControls({
         type="button"
         disabled={pending}
         onClick={go}
-        className="rounded-md border border-no/40 px-3 py-1.5 text-sm font-semibold text-no-deep hover:bg-no-tint disabled:opacity-40"
+        className="btn border border-no/40 bg-surface px-3.5 text-sm font-semibold text-no-deep hover:bg-no-tint"
       >
         {isMe ? "Leave the trip" : "Remove from the trip"}
       </button>

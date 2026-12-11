@@ -4,8 +4,8 @@ export function SideChip({ side, small }: { side: Side; small?: boolean }) {
   const cls = side === "yes" ? "bg-yes-tint text-yes-deep" : "bg-no-tint text-no-deep";
   return (
     <span
-      className={`inline-flex items-center rounded-md font-bold capitalize ${cls} ${
-        small ? "px-1.5 text-xs" : "px-2 py-0.5 text-sm"
+      className={`mono inline-flex items-center rounded font-bold uppercase tracking-wider ${cls} ${
+        small ? "px-1.5 py-0.5 text-[11px]" : "px-2 py-0.5 text-xs"
       }`}
     >
       {side}
@@ -22,8 +22,8 @@ export function Verdict({ status }: { status: Side | "refunded" }) {
 export function StatusChip({ status }: { status: "open" | Side | "refunded" }) {
   if (status === "open") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md bg-sun-tint px-2 py-0.5 text-sm font-bold text-sun-deep">
-        <span className="h-1.5 w-1.5 rounded-full bg-sun-deep" />
+      <span className="mono inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-soft">
+        <span className="h-1.5 w-1.5 rounded-full bg-sun" />
         Open
       </span>
     );

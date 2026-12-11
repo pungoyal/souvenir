@@ -23,7 +23,9 @@ function WrongKey() {
   return (
     <div className="mx-auto mt-6 max-w-md">
       <div className="card border-no/40 bg-no-tint px-5 py-4">
-        <p className="display text-2xl font-bold">This phone's key doesn't open this trip.</p>
+        <p className="display text-2xl font-semibold">
+          This phone&apos;s key doesn&apos;t open this trip.
+        </p>
         <p className="mt-1 text-sm text-soft">
           The trip has {sealed} sealed {sealed === 1 ? "entry" : "entries"} and none of them opened
           with the key this phone holds (key version {epoch ?? "—"}). The key came from a link for a
@@ -52,8 +54,8 @@ function Keyless() {
   const { tripId, me, t } = useTrip();
   return (
     <div className="mx-auto mt-6 max-w-md">
-      <div className="card border-sun bg-sun-tint px-5 py-4">
-        <p className="display text-2xl font-bold">{t.keylessTitle}</p>
+      <div className="card border-sun/40 bg-sun-tint px-5 py-4">
+        <p className="display text-2xl font-semibold">{t.keylessTitle}</p>
         <p className="mt-1 text-sm text-soft">{t.keylessSub}</p>
         <div className="mt-4 grid gap-3 text-sm">
           <div className="rounded-md border border-line bg-surface p-3">
@@ -73,9 +75,10 @@ function Keyless() {
           <PasskeyBackup />
         </div>
         <p className="mt-4 text-xs text-soft">
-          Bills and the interpreter still work without the key.{" "}
-          <Link href={routes.bills(tripId)} className="text-link hover:underline">
-            Open Money
+          Everything on a trip is sealed — ask anyone on the trip for a key link from their Group
+          tab.{" "}
+          <Link href={routes.members(tripId)} className="text-link hover:underline">
+            Open Group
           </Link>
         </p>
       </div>
