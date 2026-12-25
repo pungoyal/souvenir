@@ -39,7 +39,12 @@ jobs:
       attestations: write
     env:
       IMAGE: ghcr.io/${{ github.repository }}
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
+      # The short SHA names the image; GIT_SHA inside it stays the full one.
+      - id: tag
+        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -56,7 +61,7 @@ jobs:
         with:
           context: .
           push: ${{ github.ref == 'refs/heads/main' }}
-          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
           build-args: GIT_SHA=${{ github.sha }}
       # /privacy promises this.
       - name: Attest the image
@@ -85,7 +90,7 @@ jobs:
         run: |
           umask 077
           cat > .env <<'ENV_EOF'
-          APP_IMAGE=ghcr.io/${{ github.repository }}:${{ github.sha }}
+          APP_IMAGE=ghcr.io/${{ github.repository }}:${{ needs.image.outputs.tag }}
           DOCKER_NETWORK=${{ vars.DOCKER_NETWORK }}
           POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
           AUTH_SECRET=${{ secrets.AUTH_SECRET }}
@@ -115,6 +120,7 @@ jobs:
           DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE: ghcr.io/${{ github.repository }}
+          TAG: ${{ needs.image.outputs.tag }}
           SSH_HOST: ${{ vars.SSH_HOST }}
           SSH_USER: ${{ vars.SSH_USER }}
           SSH_PORT: ${{ vars.SSH_PORT || 22 }}
@@ -137,10 +143,10 @@ jobs:
 
           scp docker-compose.yml .env "box:$DEPLOY_DIR/"
           ssh box "docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin" <<< "$GHCR_TOKEN"
-          ssh box "cd '$DEPLOY_DIR' && IMAGE='$IMAGE' SHA='$GITHUB_SHA' bash -se" <<'REMOTE'
+          ssh box "cd '$DEPLOY_DIR' && IMAGE='$IMAGE' TAG='$TAG' bash -se" <<'REMOTE'
           docker compose pull -q app
           docker compose up -d --no-build --wait app || { docker compose logs --tail=50 migrate app >&2; exit 1; }
           docker compose ps
           # Remove the images of earlier deploys.
-          docker images --format '{{.Repository}}:{{.Tag}}' "$IMAGE" | grep -v ":$SHA$" | xargs -r docker rmi || true
+          docker images --format '{{.Repository}}:{{.Tag}}' "$IMAGE" | grep -v ":$TAG$" | xargs -r docker rmi || true
           REMOTE
