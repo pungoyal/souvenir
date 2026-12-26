@@ -153,27 +153,38 @@ jobs:
           tmpcfg=$(ssh box mktemp -d)
           cleanup() { ssh box rm -rf -- "$(printf '%q' "$tmpcfg")" >/dev/null 2>&1 || true; }
           trap cleanup EXIT
-          ssh box "cd '$DEPLOY_DIR' && [ -f docker-compose.yml ] && cp -p docker-compose.yml docker-compose.yml.previous || true; [ -f .env ] && cp -p .env .env.previous || true"
+          ssh box bash -se -- "$(printf '%q' "$DEPLOY_DIR")" <<'BACKUP'
+          set -euo pipefail
+          cd "$1"
+          [ -f docker-compose.yml.previous ] || [ ! -f docker-compose.yml ] || cp -p docker-compose.yml docker-compose.yml.previous
+          [ -f .env.previous ] || [ ! -f .env ] || cp -p .env .env.previous
+          BACKUP
           scp docker-compose.yml "box:$DEPLOY_DIR/docker-compose.yml.next"
           scp .env "box:$DEPLOY_DIR/.env.next"
           ssh box env "DOCKER_CONFIG=$(printf '%q' "$tmpcfg")" docker login ghcr.io -u "$(printf '%q' "$GITHUB_ACTOR")" --password-stdin <<< "$GHCR_TOKEN"
-          ssh box "cd '$DEPLOY_DIR' && DOCKER_CONFIG=$(printf '%q' "$tmpcfg") REPO='$GITHUB_REPOSITORY' bash -se" <<'REMOTE' || {
+          ssh box bash -se -- "$(printf '%q' "$DEPLOY_DIR")" "$(printf '%q' "$tmpcfg")" "$(printf '%q' "$GITHUB_REPOSITORY")" <<'REMOTE'
           set -euo pipefail
+          cd "$1"
+          tmpcfg=$2
+          repo=$3
           chmod 600 .env.next
-          docker compose -f docker-compose.yml.next --env-file .env.next pull -q db app
+          old_images=$(docker compose images -q 2>/dev/null || true)
+          DOCKER_CONFIG="$tmpcfg" docker compose -f docker-compose.yml.next --env-file .env.next pull -q db app
           mv -f docker-compose.yml.next docker-compose.yml
           mv -f .env.next .env
-          docker compose up -d --no-build --remove-orphans --wait app || { docker compose logs --tail=50 migrate app >&2; exit 1; }
+          if ! docker compose up -d --no-build --remove-orphans --wait app; then
+            docker compose logs --tail=50 migrate app >&2 || true
+            echo "deploy failed; restoring previous release" >&2
+            if [ -f docker-compose.yml.previous ] && [ -f .env.previous ]; then
+              mv -f docker-compose.yml.previous docker-compose.yml
+              mv -f .env.previous .env
+              docker compose up -d --no-build --remove-orphans --wait app || true
+            fi
+            exit 1
+          fi
           docker compose ps
           rm -f docker-compose.yml.previous .env.previous
-          docker image prune -af --filter "label=org.opencontainers.image.source=https://github.com/$REPO"
-          docker images -q postgres | xargs -r docker image rm 2>/dev/null || true
+          docker image prune -af --filter "label=org.opencontainers.image.source=https://github.com/$repo" >/dev/null || true
+          # Remove pre-label souvenir images and previous postgres digests without touching other apps' fresh pulls.
+          [ -z "$old_images" ] || docker image rm $old_images >/dev/null 2>&1 || true
           REMOTE
-            code=$?
-            if (( code == 255 )); then
-              echo "::error::ssh failed; outcome is unknown so nothing was rolled back. Re-run this job." >&2
-              exit 1
-            fi
-            ssh box "cd '$DEPLOY_DIR' && [ -f docker-compose.yml.previous ] && [ -f .env.previous ] && mv -f docker-compose.yml.previous docker-compose.yml && mv -f .env.previous .env && docker compose up -d --no-build --remove-orphans --wait app"
-            exit 1
-          }

@@ -19,7 +19,9 @@ x-app: &app
   tmpfs:
     - /tmp:rw,noexec,nosuid,nodev,size=16m
     - /app/.next/cache:rw,noexec,nosuid,nodev,uid=1000,gid=1000,size=64m
-  env_file: .env
+  env_file:
+    - path: .env
+      required: false
   environment:
     DATABASE_URL: postgres://souvenir:${POSTGRES_PASSWORD:?}@db:5432/souvenir
 
