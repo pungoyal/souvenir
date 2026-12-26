@@ -4,7 +4,10 @@
   "timezone": "Asia/Kolkata",
   "schedule": ["before 6am on monday"],
   "osvVulnerabilityAlerts": true,
-  "lockFileMaintenance": { "automerge": true },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
   "packageRules": [
     {
       "description": "A release is a week old before it is proposed.",
@@ -12,8 +15,8 @@
       "minimumReleaseAge": "7 days"
     },
     {
-      "description": "Docker Hub gives digests no date, so an age would hold images forever.",
-      "matchDatasources": ["docker"],
+      "description": "Pins and Docker digests carry no release timestamp in Renovate, so an age check leaves stability-days pending forever.",
+      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
       "minimumReleaseAge": null
     },
     {
