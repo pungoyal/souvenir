@@ -12,6 +12,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,6 +33,7 @@ jobs:
   # The only `next build` in CI. Every run builds; only `main` pushes and attests.
   image:
     runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
@@ -60,6 +62,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
+          platforms: linux/arm64
           push: ${{ github.ref == 'refs/heads/main' }}
           tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
           build-args: GIT_SHA=${{ github.sha }}
@@ -76,6 +79,7 @@ jobs:
     needs: [verify, image]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
     environment: oracle-cloud
     permissions:
       contents: read
@@ -115,6 +119,7 @@ jobs:
           SPEECH_VOICE_THEM_PITCH=${{ vars.SPEECH_VOICE_THEM_PITCH }}
           SPEECH_VOICE_THEM_SPEED=${{ vars.SPEECH_VOICE_THEM_SPEED }}
           ENV_EOF
+          docker compose -f docker-compose.yml config -q
       - name: Copy both files to the box and compose up
         env:
           DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
@@ -139,14 +144,47 @@ jobs:
             IdentityFile ~/.ssh/deploy_key
             IdentitiesOnly yes
             StrictHostKeyChecking yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+            ServerAliveCountMax 4
           EOF
 
-          scp docker-compose.yml .env "box:$DEPLOY_DIR/"
-          ssh box "docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin" <<< "$GHCR_TOKEN"
-          ssh box "cd '$DEPLOY_DIR' && IMAGE='$IMAGE' TAG='$TAG' bash -se" <<'REMOTE'
-          docker compose pull -q app
-          docker compose up -d --no-build --wait app || { docker compose logs --tail=50 migrate app >&2; exit 1; }
+          # Isolated DOCKER_CONFIG avoids leaving GHCR credentials in the shared ~/.docker on the box.
+          tmpcfg=$(ssh box mktemp -d)
+          cleanup() { ssh box rm -rf -- "$(printf '%q' "$tmpcfg")" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          ssh box bash -se -- "$(printf '%q' "$DEPLOY_DIR")" <<'BACKUP'
+          set -euo pipefail
+          cd "$1"
+          [ -f docker-compose.yml.previous ] || [ ! -f docker-compose.yml ] || cp -p docker-compose.yml docker-compose.yml.previous
+          [ -f .env.previous ] || [ ! -f .env ] || cp -p .env .env.previous
+          BACKUP
+          scp docker-compose.yml "box:$DEPLOY_DIR/docker-compose.yml.next"
+          scp .env "box:$DEPLOY_DIR/.env.next"
+          ssh box env "DOCKER_CONFIG=$(printf '%q' "$tmpcfg")" docker login ghcr.io -u "$(printf '%q' "$GITHUB_ACTOR")" --password-stdin <<< "$GHCR_TOKEN"
+          ssh box bash -se -- "$(printf '%q' "$DEPLOY_DIR")" "$(printf '%q' "$tmpcfg")" "$(printf '%q' "$GITHUB_REPOSITORY")" <<'REMOTE'
+          set -euo pipefail
+          cd "$1"
+          tmpcfg=$2
+          repo=$3
+          chmod 600 .env.next
+          old_images=$(docker compose images -q 2>/dev/null || true)
+          DOCKER_CONFIG="$tmpcfg" docker compose -f docker-compose.yml.next --env-file .env.next pull -q db app
+          mv -f docker-compose.yml.next docker-compose.yml
+          mv -f .env.next .env
+          if ! docker compose up -d --no-build --remove-orphans --wait app; then
+            docker compose logs --tail=50 migrate app >&2 || true
+            echo "deploy failed; restoring previous release" >&2
+            if [ -f docker-compose.yml.previous ] && [ -f .env.previous ]; then
+              mv -f docker-compose.yml.previous docker-compose.yml
+              mv -f .env.previous .env
+              docker compose up -d --no-build --remove-orphans --wait app || true
+            fi
+            exit 1
+          fi
           docker compose ps
-          # Remove the images of earlier deploys.
-          docker images --format '{{.Repository}}:{{.Tag}}' "$IMAGE" | grep -v ":$TAG$" | xargs -r docker rmi || true
+          rm -f docker-compose.yml.previous .env.previous
+          docker image prune -af --filter "label=org.opencontainers.image.source=https://github.com/$repo" >/dev/null || true
+          # Remove pre-label souvenir images and previous postgres digests without touching other apps' fresh pulls.
+          [ -z "$old_images" ] || docker image rm $old_images >/dev/null 2>&1 || true
           REMOTE

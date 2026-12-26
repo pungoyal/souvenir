@@ -1,7 +1,36 @@
+name: souvenir
+
+x-common: &common
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-app: &app
+  <<: *common
+  image: ${APP_IMAGE:-souvenir:local}
+  build: .
+  cap_drop:
+    - ALL
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=16m
+    - /app/.next/cache:rw,noexec,nosuid,nodev,uid=1000,gid=1000,size=64m
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgres://souvenir:${POSTGRES_PASSWORD:?}@db:5432/souvenir
+
 services:
   db:
+    <<: *common
     image: postgres:19.0-trixie@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     restart: unless-stopped
+    stop_grace_period: 60s
     environment:
       POSTGRES_USER: souvenir
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
@@ -21,31 +50,33 @@ services:
       retries: 3
 
   migrate:
-    image: ${APP_IMAGE:-souvenir:local}
-    build: .
+    <<: *app
+    restart: "no"
     command: ["node", "scripts/migrate.ts"]
-    env_file: .env
-    environment:
-      DATABASE_URL: postgres://souvenir:${POSTGRES_PASSWORD:?}@db:5432/souvenir
     depends_on:
       db:
         condition: service_healthy
 
   app:
-    image: ${APP_IMAGE:-souvenir:local}
-    build: .
+    <<: *app
+    init: true
     restart: unless-stopped
-    env_file: .env
-    environment:
-      DATABASE_URL: postgres://souvenir:${POSTGRES_PASSWORD:?}@db:5432/souvenir
+    stop_grace_period: 15s
     depends_on:
       db:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
     # The deploy's `up --wait` passes or fails on this.
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/signin"]
+      start_period: 30s
+      start_interval: 1s
       interval: 5s
       timeout: 5s
       retries: 12
